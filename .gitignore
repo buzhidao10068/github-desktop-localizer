@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.coverage
+.pytest_cache/
+.tmp/
+# Local 3.7.1 dictionary has no verified source or data license; do not publish it.
+dictionaries/zh-CN/github-desktop-3.7.1.json

@@ -1,0 +1,165 @@
+"""Command-line interface for the GitHub Desktop localizer."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from .core import (
+    LocalizerError,
+    apply_localization,
+    default_backup_dir,
+    discover_installs,
+    list_backups,
+    preview,
+    read_snapshot,
+    restore_backup,
+    write_dictionary_template,
+)
+
+
+def _json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, indent=2)
+
+
+def _print_preview(result: dict[str, Any]) -> None:
+    print(f"Target: {result['target']}")
+    print(f"GitHub Desktop version: {result['version']}")
+    print(f"Bundle SHA-256: {result['bundle_sha256']}")
+    print(f"Rule hits: {result['total_rule_hits']}")
+    for name, details in result["files"].items():
+        print(
+            f"  {name}: {details['rule_hits']} hit(s), "
+            f"{'will change' if details['changed'] else 'unchanged'}"
+        )
+    for rule in result["rules"]:
+        status = "OK" if rule["matches_expected"] else "MISMATCH"
+        print(
+            f"  [{status}] {rule['id']} ({rule['file']}): "
+            f"expected {rule['expected_matches']}, found {rule['actual_matches']}"
+        )
+    for warning in result["warnings"]:
+        print(f"Warning: {warning}")
+    print("Preview is read-only. Review the exact version and bundle hash before applying.")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="gdt-localizer",
+        description="Preview, apply, and restore version-pinned GitHub Desktop text dictionaries.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    detect = sub.add_parser("detect", help="List GitHub Desktop installs in conventional locations.")
+    detect.add_argument("--json", action="store_true", dest="as_json", help="Print machine-readable JSON.")
+
+    template = sub.add_parser("template", help="Create a starter dictionary for one installed version.")
+    template.add_argument("--app", required=True, help="Install root or resources/app directory.")
+    template.add_argument("--output", required=True, help="New JSON file path; existing files are never overwritten.")
+
+    inspect = sub.add_parser("preview", help="Show dictionary matches without changing app files.")
+    inspect.add_argument("--app", required=True, help="Install root or resources/app directory.")
+    inspect.add_argument("--dictionary", required=True, help="Version-pinned JSON dictionary.")
+    inspect.add_argument("--json", action="store_true", dest="as_json", help="Print machine-readable JSON.")
+
+    apply = sub.add_parser("apply", help="Apply a reviewed dictionary after creating an original-file backup.")
+    apply.add_argument("--app", required=True, help="Install root or resources/app directory.")
+    apply.add_argument("--dictionary", required=True, help="Version-pinned JSON dictionary.")
+    apply.add_argument(
+        "--confirm-bundle-hash",
+        required=True,
+        help="Exact bundle_sha256 printed by preview; refuses if the app changed.",
+    )
+    apply.add_argument("--yes", action="store_true", required=True, help="Confirm the file replacement.")
+    apply.add_argument("--backup-dir", help="Optional backup root; defaults to the user data directory.")
+
+    backups = sub.add_parser("backups", help="List original-file backups.")
+    backups.add_argument("--backup-dir", help="Optional backup root; defaults to the user data directory.")
+
+    restore = sub.add_parser("restore", help="Restore an original backup after conflict and version checks.")
+    restore.add_argument("--app", required=True, help="Install root or resources/app directory.")
+    restore.add_argument("--backup-id", required=True, help="ID printed by apply or backups.")
+    restore.add_argument("--backup-dir", help="Optional backup root; defaults to the user data directory.")
+    restore.add_argument("--yes", action="store_true", required=True, help="Confirm the file replacement.")
+    return parser
+
+
+def run(args: argparse.Namespace) -> int:
+    if args.command == "detect":
+        installs = discover_installs()
+        if args.as_json:
+            print(_json(installs))
+        elif not installs:
+            print("No GitHub Desktop installation found in conventional locations.")
+            print("You can still pass an explicit install path to another command.")
+        else:
+            for index, install in enumerate(installs, start=1):
+                print(f"{index}. GitHub Desktop {install['version']} at {install['path']}")
+                print(f"   Bundle SHA-256: {install['bundle_sha256']}")
+        return 0
+
+    if args.command == "template":
+        snapshot = read_snapshot(args.app)
+        write_dictionary_template(args.output, snapshot.version)
+        print(f"Created an example dictionary for GitHub Desktop {snapshot.version}: {Path(args.output)}")
+        print("Edit its source/replacement strings, then run preview. The example rule is not a translation.")
+        return 0
+
+    if args.command == "preview":
+        result = preview(args.app, args.dictionary)
+        if args.as_json:
+            print(_json(result))
+        else:
+            _print_preview(result)
+        return 0 if all(rule["matches_expected"] for rule in result["rules"]) else 2
+
+    if args.command == "apply":
+        result = apply_localization(
+            args.app,
+            args.dictionary,
+            backup_dir=args.backup_dir,
+            expected_bundle_hash=args.confirm_bundle_hash,
+        )
+        print(f"Localized GitHub Desktop {result['version']}.")
+        print(f"Backup ID: {result['backup_id']}")
+        print(f"Backup path: {result['backup_dir']}")
+        print("Restore with: gdt-localizer restore --app <path> --backup-id " + result["backup_id"] + " --yes")
+        return 0
+
+    if args.command == "backups":
+        results = list_backups(args.backup_dir)
+        if not results:
+            print(f"No backups found under {args.backup_dir or default_backup_dir()}.")
+        else:
+            for item in results:
+                print(f"{item['backup_id']}  GitHub Desktop {item['version']}  {item['target']}")
+                print(f"  {item['path']}")
+        return 0
+
+    if args.command == "restore":
+        result = restore_backup(args.app, args.backup_id, backup_dir=args.backup_dir)
+        print(f"Restored GitHub Desktop {result['version']} from backup {result['backup_id']}.")
+        print(f"Target: {result['target']}")
+        return 0
+
+    raise AssertionError(f"Unhandled command: {args.command}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return run(args)
+    except LocalizerError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print("Interrupted; verify the target and backup before launching GitHub Desktop.", file=sys.stderr)
+        return 130
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

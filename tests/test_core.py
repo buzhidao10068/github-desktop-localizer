@@ -1,0 +1,295 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from gdt_localizer import core
+
+
+class LocalizerTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.app = self.root / "GitHub Desktop" / "resources" / "app"
+        self.app.mkdir(parents=True)
+        (self.app / "package.json").write_text(
+            json.dumps({"name": "desktop", "version": "99.1.0"}), encoding="utf-8"
+        )
+        self.originals = {
+            "main.js": b'const label = "GitHub Desktop";\n',
+            "renderer.js": b'const button = "Open repository";\n',
+        }
+        for name, raw in self.originals.items():
+            (self.app / name).write_bytes(raw)
+        self.dictionary = self.root / "zh-CN.json"
+        self.dictionary.write_text(
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "target_app": "GitHub Desktop",
+                    "source_version": "99.1.0",
+                    "rules": [
+                        {
+                            "id": "main-title",
+                            "file": "main.js",
+                            "source": "GitHub Desktop",
+                            "replacement": "GitHub 桌面版",
+                            "expected_matches": 1,
+                        },
+                        {
+                            "id": "open-repository",
+                            "file": "renderer.js",
+                            "source": "Open repository",
+                            "replacement": "打开仓库",
+                            "expected_matches": 1,
+                        },
+                    ],
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        self.backups = self.root / "backups"
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def _apply(self, expected_hash: str | None = None) -> dict:
+        preview = core.preview(self.app, self.dictionary)
+        with patch.object(core, "_assert_app_stopped"):
+            return core.apply_localization(
+                self.app,
+                self.dictionary,
+                backup_dir=self.backups,
+                expected_bundle_hash=expected_hash or preview["bundle_sha256"],
+            )
+
+    def test_preview_is_read_only_and_counts_exact_rules(self) -> None:
+        before = {name: (self.app / name).read_bytes() for name in core.APP_FILES}
+        result = core.preview(self.app, self.dictionary)
+        after = {name: (self.app / name).read_bytes() for name in core.APP_FILES}
+
+        self.assertEqual(before, after)
+        self.assertEqual(result["version"], "99.1.0")
+        self.assertEqual(result["total_rule_hits"], 2)
+        self.assertTrue(all(item["matches_expected"] for item in result["rules"]))
+        self.assertEqual(result["files"]["main.js"]["original_sha256"], core.sha256(before["main.js"]))
+
+    def test_replacements_use_original_ranges_without_cascading(self) -> None:
+        (self.app / "main.js").write_bytes(b"abc,xyc\n")
+        data = json.loads(self.dictionary.read_text(encoding="utf-8"))
+        data["rules"] = [
+            {
+                "id": "first",
+                "file": "main.js",
+                "source": "ab",
+                "replacement": "xy",
+                "expected_matches": 1,
+            },
+            {
+                "id": "second",
+                "file": "main.js",
+                "source": "xyc",
+                "replacement": "z",
+                "expected_matches": 1,
+            },
+        ]
+        self.dictionary.write_text(json.dumps(data), encoding="utf-8")
+
+        result = core.preview(self.app, self.dictionary)
+
+        self.assertEqual([rule["actual_matches"] for rule in result["rules"]], [1, 1])
+        self.assertEqual((self.app / "main.js").read_bytes(), b"abc,xyc\n")
+        outputs, _, _ = core._apply_rules(core.read_snapshot(self.app), core.load_dictionary(self.dictionary))
+        self.assertEqual(outputs["main.js"], b"xyc,z\n")
+
+    def test_replacements_reject_overlapping_original_ranges(self) -> None:
+        (self.app / "main.js").write_bytes(b"abc\n")
+        data = json.loads(self.dictionary.read_text(encoding="utf-8"))
+        data["rules"] = [
+            {
+                "id": "left",
+                "file": "main.js",
+                "source": "ab",
+                "replacement": "x",
+                "expected_matches": 1,
+            },
+            {
+                "id": "right",
+                "file": "main.js",
+                "source": "bc",
+                "replacement": "y",
+                "expected_matches": 1,
+            },
+        ]
+        self.dictionary.write_text(json.dumps(data), encoding="utf-8")
+
+        with self.assertRaisesRegex(core.LocalizerError, "overlapping text"):
+            core.preview(self.app, self.dictionary)
+
+    def test_source_bundle_hash_pin_is_optional_and_enforced(self) -> None:
+        data = json.loads(self.dictionary.read_text(encoding="utf-8"))
+        snapshot = core.read_snapshot(self.app)
+        data["source_bundle_sha256"] = snapshot.bundle_hash.upper()
+        self.dictionary.write_text(json.dumps(data), encoding="utf-8")
+        self.assertTrue(all(rule["matches_expected"] for rule in core.preview(self.app, self.dictionary)["rules"]))
+
+        data["source_bundle_sha256"] = "0" * 64
+        self.dictionary.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaisesRegex(core.LocalizerError, "different GitHub Desktop bundle hash"):
+            core.preview(self.app, self.dictionary)
+
+        data["source_bundle_sha256"] = "not-a-hash"
+        self.dictionary.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaisesRegex(core.LocalizerError, "64-character SHA-256"):
+            core.load_dictionary(self.dictionary)
+
+    def test_apply_and_restore_recover_exact_original_bytes(self) -> None:
+        result = self._apply()
+        self.assertEqual(result["status"], "localized")
+        self.assertIn("GitHub 桌面版", (self.app / "main.js").read_text(encoding="utf-8"))
+        self.assertIn("打开仓库", (self.app / "renderer.js").read_text(encoding="utf-8"))
+
+        with patch.object(core, "_assert_app_stopped"):
+            restored = core.restore_backup(self.app, result["backup_id"], backup_dir=self.backups)
+
+        self.assertEqual(restored["status"], "restored")
+        self.assertEqual({name: (self.app / name).read_bytes() for name in core.APP_FILES}, self.originals)
+        backup_records = core.list_backups(self.backups)
+        self.assertEqual(len(backup_records), 1)
+        self.assertEqual(backup_records[0]["backup_id"], result["backup_id"])
+
+    def test_apply_rejects_bundle_changed_since_preview(self) -> None:
+        wrong_hash = "0" * 64
+        before = {name: (self.app / name).read_bytes() for name in core.APP_FILES}
+        with self.assertRaisesRegex(core.LocalizerError, "changed since preview"):
+            core.apply_localization(
+                self.app,
+                self.dictionary,
+                backup_dir=self.backups,
+                expected_bundle_hash=wrong_hash,
+            )
+        self.assertEqual(before, {name: (self.app / name).read_bytes() for name in core.APP_FILES})
+        self.assertFalse(self.backups.exists())
+
+    def test_apply_rejects_unexpected_match_count_without_writing(self) -> None:
+        data = json.loads(self.dictionary.read_text(encoding="utf-8"))
+        data["rules"][0]["expected_matches"] = 2
+        self.dictionary.write_text(json.dumps(data), encoding="utf-8")
+        before = {name: (self.app / name).read_bytes() for name in core.APP_FILES}
+
+        with self.assertRaisesRegex(core.LocalizerError, "unexpected match count"):
+            self._apply()
+
+        self.assertEqual(before, {name: (self.app / name).read_bytes() for name in core.APP_FILES})
+        self.assertFalse(self.backups.exists())
+
+    def test_apply_rejects_backup_directory_inside_app(self) -> None:
+        before = {name: (self.app / name).read_bytes() for name in core.APP_FILES}
+        preview = core.preview(self.app, self.dictionary)
+
+        with patch.object(core, "_assert_app_stopped"):
+            with self.assertRaisesRegex(core.LocalizerError, "inside the GitHub Desktop app directory"):
+                core.apply_localization(
+                    self.app,
+                    self.dictionary,
+                    backup_dir=self.app / "backups",
+                    expected_bundle_hash=preview["bundle_sha256"],
+                )
+
+        self.assertEqual(before, {name: (self.app / name).read_bytes() for name in core.APP_FILES})
+        self.assertFalse((self.app / "backups").exists())
+
+    def test_restore_refuses_to_overwrite_a_user_change(self) -> None:
+        result = self._apply()
+        modified = b"user edit\n"
+        (self.app / "main.js").write_bytes(modified)
+
+        with patch.object(core, "_assert_app_stopped"):
+            with self.assertRaisesRegex(core.LocalizerError, "differs from the localized file"):
+                core.restore_backup(self.app, result["backup_id"], backup_dir=self.backups)
+
+        self.assertEqual((self.app / "main.js").read_bytes(), modified)
+
+    def test_restore_rechecks_snapshot_after_process_query(self) -> None:
+        result = self._apply()
+        modified = b"user edit during restore\n"
+
+        def change_file(app_dir: Path) -> None:
+            (app_dir / "main.js").write_bytes(modified)
+
+        with patch.object(core, "_assert_app_stopped", side_effect=change_file):
+            with self.assertRaisesRegex(core.LocalizerError, "changed while preparing restore"):
+                core.restore_backup(self.app, result["backup_id"], backup_dir=self.backups)
+
+        self.assertEqual((self.app / "main.js").read_bytes(), modified)
+        self.assertIn("打开仓库", (self.app / "renderer.js").read_text(encoding="utf-8"))
+
+    def test_backup_manifest_requires_valid_github_desktop_schema(self) -> None:
+        result = self._apply()
+        manifest_path = self.backups / result["backup_id"] / "manifest.json"
+        valid_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        mutations = {
+            "wrong app identity": lambda value: value.__setitem__("app", "Not GitHub Desktop"),
+            "malformed mode": lambda value: value["files"]["main.js"].__setitem__("original_mode", {"bad": True}),
+            "missing localized hash": lambda value: value["files"]["main.js"].pop("localized_sha256"),
+            "naive timestamp": lambda value: value.__setitem__("created_utc", "2026-12-14T10:00:00"),
+        }
+
+        for label, mutate in mutations.items():
+            with self.subTest(label=label):
+                malformed = json.loads(json.dumps(valid_manifest))
+                mutate(malformed)
+                manifest_path.chmod(0o644)
+                manifest_path.write_text(json.dumps(malformed), encoding="utf-8")
+                with self.assertRaises(core.LocalizerError):
+                    core._load_backup(self.backups, result["backup_id"])
+
+    def test_template_refuses_overwrite(self) -> None:
+        destination = self.root / "template.json"
+        core.write_dictionary_template(destination, "99.1.0")
+        self.assertNotIn("source_bundle_sha256", json.loads(destination.read_text(encoding="utf-8")))
+        before = destination.read_bytes()
+        with self.assertRaisesRegex(core.LocalizerError, "Refusing to overwrite"):
+            core.write_dictionary_template(destination, "99.2.0")
+        self.assertEqual(destination.read_bytes(), before)
+
+    def test_app_package_identity_must_be_github_desktop(self) -> None:
+        (self.app / "package.json").write_text(
+            json.dumps({"name": "not-github-desktop", "version": "99.1.0"}), encoding="utf-8"
+        )
+
+        with self.assertRaisesRegex(core.LocalizerError, 'package.json name "desktop"'):
+            core.read_snapshot(self.app)
+
+    def test_posix_process_check_uses_executable_name_not_arguments(self) -> None:
+        with patch.object(core.os, "name", "posix"):
+            with patch.object(core.subprocess, "run", return_value=SimpleNamespace(stdout="python\n")) as run:
+                core._assert_app_stopped(self.app)
+                self.assertEqual(run.call_args.args[0], ["ps", "-A", "-o", "comm="])
+
+            with patch.object(
+                core.subprocess,
+                "run",
+                return_value=SimpleNamespace(stdout="GitHub Desktop\n"),
+            ):
+                with self.assertRaisesRegex(core.LocalizerError, "GitHub Desktop appears to be running"):
+                    core._assert_app_stopped(self.app)
+
+    def test_symlinked_app_path_is_refused(self) -> None:
+        linked = self.root / "linked-app"
+        try:
+            linked.symlink_to(self.app, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("Directory symlinks are not available in this test environment.")
+        with self.assertRaises(core.LocalizerError):
+            core.normalize_app_dir(linked)
+
+
+if __name__ == "__main__":
+    unittest.main()
