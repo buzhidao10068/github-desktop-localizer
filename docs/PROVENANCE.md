@@ -34,7 +34,7 @@ GitHub Desktop 是本工具的目标应用名称。本项目与 GitHub、GitHub 
 
 ## 代码许可与词典数据
 
-`main` 分支的 [4.0.0 简体中文试用词典](../dictionaries/zh-CN/github-desktop-4.0.0.provenance.md)包含匹配所需的上游英文片段及上下文，随附 GitHub Desktop 的 MIT 许可声明。OpenAI Codex 撰写的新增译文和规则编排拟单独采用 MIT 许可，尚无权利人确认授权的记录。
+工具 v0.4.0 随附的 [4.0.0 简体中文试用词典](../dictionaries/zh-CN/github-desktop-4.0.0.provenance.md)包含匹配所需的上游英文片段及上下文。源码 ZIP、sdist 和 wheel 均在词典旁保留来源记录与 GitHub Desktop 的 MIT 许可声明。OpenAI Codex 撰写的新增译文和规则编排拟单独采用 MIT 许可，尚无权利人确认授权的记录。
 
 [LICENSE](../LICENSE) 中的 MIT 授权适用于本仓库原创代码。它不授予 GitHub Desktop、上游资源、旧词库或单独提交词典的权利。词典数据必须随提交声明作者、来源和单独的明确许可；没有授权依据的内容不得提交。仓库不得以代码许可暗示对外部材料享有权利。
 

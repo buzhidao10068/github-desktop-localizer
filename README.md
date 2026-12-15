@@ -2,13 +2,13 @@
 
 这款非官方工具可为已安装的 GitHub Desktop 应用中文词典，修改前会自动备份原文件。
 
-`main` 分支附带 **GitHub Desktop 4.0.0（Windows x64）简体中文试用词典**。它只翻译部分菜单和界面，仍会看到英文。词典仅在官方构建上做过离线验证，详见[覆盖范围与来源](dictionaries/zh-CN/github-desktop-4.0.0.provenance.md)。
+[工具 v0.4.0](https://github.com/buzhidao10068/github-desktop-localizer/releases/tag/v0.4.0) 的源码 ZIP、sdist 和 wheel 均附带 **GitHub Desktop 4.0.0（Windows x64）简体中文试用词典**。仅覆盖部分菜单和界面，已在官方构建上离线验证，仍需人工检查界面和译文语境。详见[覆盖范围与来源](dictionaries/zh-CN/github-desktop-4.0.0.provenance.md)。
 
 ## 下载和启动（Windows）
 
 请先安装带 Tkinter 的 [Python 3.10 或更高版本](https://www.python.org/downloads/)。无需安装其他 Python 依赖。
 
-1. 下载 [main 源码 ZIP（含词典）](https://github.com/buzhidao10068/github-desktop-localizer/archive/refs/heads/main.zip)，右键选择“全部解压”。
+1. 下载 [v0.4.0 源码 ZIP（含词典）](https://github.com/buzhidao10068/github-desktop-localizer/archive/refs/tags/v0.4.0.zip)，右键选择“全部解压”。
 2. 打开同时含有 `README.md` 和 `gdt_localizer` 的文件夹，在地址栏输入 `powershell` 并回车。
 3. 运行以下命令启动助手。
 
@@ -16,12 +16,10 @@
    py -3 -m gdt_localizer.gui
    ```
 
-**已有 v0.3.0 工具？** 该版本发布页的源码 ZIP 不含此词典。打开 [GitHub 上的 JSON 文件页](https://github.com/buzhidao10068/github-desktop-localizer/blob/main/dictionaries/zh-CN/github-desktop-4.0.0.json)，点“Download raw file”单独下载，稍后在助手中手动打开。
-
 ## 预览和应用
 
 1. 完全退出 GitHub Desktop，在助手的“检测到的版本”中选 **4.0.0**。若未列出，点“选择目录…”选择安装目录，例如 `%LOCALAPPDATA%\GitHubDesktop\app-4.0.0`。
-2. 查看“词典文件”。若未自动载入，点“打开…”选择 `dictionaries/zh-CN/github-desktop-4.0.0.json` 或单独下载的 JSON。
+2. 确认“词典文件”已自动载入 `github-desktop-4.0.0.json`。也可点“打开…”选择解压目录中 `dictionaries/zh-CN/` 下的词典。
 3. 在“预览与应用”页点“生成只读预览”。检查每条规则都显示 ✓、没有警告，并在“统一 diff”里核对译文。
 4. 点“应用词典…”并确认。看到成功提示后，重新打开 GitHub Desktop。
 
@@ -38,7 +36,7 @@
 ## 其他平台和进阶用法
 
 - macOS 和 Linux 可用 `python3 -m gdt_localizer.gui` 启动助手，需安装 Tkinter 并自备匹配的词典。
-- 运行 `py -3 -m gdt_localizer --help` 查看命令。制作词典、导入旧版 `.zh`、从本地 `.nupkg` 导出及离线操作见[词典指南](docs/DICTIONARY_GUIDE.md)。
+- CLI 可运行 `py -3 -m gdt_localizer preview --app "$env:LOCALAPPDATA\GitHubDesktop\app-4.0.0" --json` 自动查找词典并预览。自定义词典及离线操作见[词典指南](docs/DICTIONARY_GUIDE.md)。
 
 ## 支持范围与许可
 

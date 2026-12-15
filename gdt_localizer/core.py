@@ -20,6 +20,7 @@ from xml.etree import ElementTree
 
 
 APP_FILES = ("main.js", "renderer.js")
+VERSION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 MAX_DICTIONARY_BYTES = 5 * 1024 * 1024
 MAX_RULES = 50_000
 MAX_NUPKG_BYTES = 1024 * 1024 * 1024
@@ -283,6 +284,30 @@ def read_snapshot(app_value: str | Path) -> AppSnapshot:
     )
 
 
+def find_default_dictionary(version: str, dictionaries_dir: str | Path | None = None) -> Path | None:
+    """Look for an exact version in the explicit, bundled and shared locations."""
+    if not VERSION_RE.fullmatch(version):
+        return None
+    package = Path(__file__).resolve().parent
+    bundled = package / "dictionaries"
+    roots = [Path(dictionaries_dir).expanduser()] if dictionaries_dir is not None else []
+    roots.append(bundled if bundled.is_dir() else package.parent / "dictionaries")
+    roots.append(Path(os.environ.get("PROGRAMDATA", Path.home())) / "GitHubDesktopLocalizer" / "dictionaries")
+    for root in roots:
+        candidate = root / "zh-CN" / f"github-desktop-{version}.json"
+        if candidate.is_file() and not candidate.is_symlink():
+            return candidate
+    return None
+
+
+def _dictionary_for_version(version: str, path: str | Path | None) -> Dictionary:
+    if path is None:
+        path = find_default_dictionary(version)
+        if path is None:
+            raise LocalizerError(f"No default dictionary for GitHub Desktop {version}. Specify --dictionary.")
+    return load_dictionary(path)
+
+
 def load_dictionary(path: str | Path) -> Dictionary:
     dictionary_path = Path(path).expanduser()
     try:
@@ -430,9 +455,9 @@ def _apply_rules(snapshot: AppSnapshot, dictionary: Dictionary) -> tuple[dict[st
     return outputs, rule_results, list(dict.fromkeys(warnings))
 
 
-def preview(app_value: str | Path, dictionary_path: str | Path) -> dict[str, Any]:
+def preview(app_value: str | Path, dictionary_path: str | Path | None) -> dict[str, Any]:
     snapshot = read_snapshot(app_value)
-    dictionary = load_dictionary(dictionary_path)
+    dictionary = _dictionary_for_version(snapshot.version, dictionary_path)
     outputs, rules, warnings = _apply_rules(snapshot, dictionary)
     files: dict[str, Any] = {}
     diff_lines: list[str] = []
@@ -844,7 +869,7 @@ def export_install_files(
 
 def build_offline_bundle(
     app_value: str | Path,
-    dictionary_path: str | Path,
+    dictionary_path: str | Path | None,
     output_dir: str | Path,
     *,
     expected_bundle_hash: str | None,
@@ -856,7 +881,7 @@ def build_offline_bundle(
         expected_dictionary_sha256, "expected_dictionary_sha256"
     )
     snapshot = read_snapshot(app_value)
-    dictionary = load_dictionary(dictionary_path)
+    dictionary = _dictionary_for_version(snapshot.version, dictionary_path)
     outputs, rule_results, _warnings = _apply_rules(snapshot, dictionary)
     if expected_bundle_hash != snapshot.bundle_hash:
         raise LocalizerError("The app bundle changed since preview. Run preview again before building.")
@@ -1222,7 +1247,7 @@ def _safe_atomic_commit(
 
 def apply_localization(
     app_value: str | Path,
-    dictionary_path: str | Path,
+    dictionary_path: str | Path | None,
     *,
     backup_dir: str | Path | None = None,
     expected_bundle_hash: str | None = None,
@@ -1233,7 +1258,7 @@ def apply_localization(
         expected_dictionary_sha256, "expected_dictionary_sha256"
     )
     snapshot = read_snapshot(app_value)
-    dictionary = load_dictionary(dictionary_path)
+    dictionary = _dictionary_for_version(snapshot.version, dictionary_path)
     outputs, rule_results, warnings = _apply_rules(snapshot, dictionary)
     if expected_bundle_hash != snapshot.bundle_hash:
         raise LocalizerError("The app bundle changed since preview. Run preview again before applying.")

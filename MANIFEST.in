@@ -5,6 +5,8 @@ recursive-include tests *.py
 recursive-include tools *.py
 recursive-include gdt_localizer *.py
 prune dictionaries
+include dictionaries/zh-CN/github-desktop-4.0.0.json
+include dictionaries/zh-CN/github-desktop-4.0.0.provenance.md
 prune build
 prune dist
 global-exclude *.py[cod] *.exe *.dll *.msi *.dmg *.app *.appx *.msix *.deb *.rpm *.pkg *.appimage *.asar *.pdb *.cs *.xaml *.resx *.sln *.csproj *.zh *.so *.dylib *.pyd *.bin *.7z *.rar *.zip

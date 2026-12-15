@@ -2,7 +2,7 @@
 
 本项目的核心用途是给 GitHub Desktop 的 `main.js`、`renderer.js` 应用版本明确的本地化规则，并能够恢复。旧工具一栏来自对旧程序集整理材料的静态检查；没有运行旧 EXE，也没有完成逐版本、逐平台的运行等价验证。此表说明操作目的如何对应，不承诺参数、界面或替换结果完全兼容。
 
-| 操作目的 | 旧工具可见行为 | 本项目 0.3.0 |
+| 操作目的 | 旧工具可见行为 | 本项目 0.4.0 |
 | --- | --- | --- |
 | 选择 GitHub Desktop 安装 | 定位本机安装及最新版本，也可在界面选择路径 | `detect` 列出常见安装；CLI `--app` 或 GUI 选择目标安装，并从 `package.json` 读取版本 |
 | 管理翻译规则 | GUI 编辑带分组的 `.zh` 四字段记录 | GUI 编辑 JSON 规则、分组、文件与命中数；`template` 创建占位词典 |
@@ -24,6 +24,6 @@
 
 另在本机 Windows GitHub Desktop 3.7.1 上验证了用户选择的完整 `.nupkg`：读取及导出的 `main.js`、`renderer.js` 均与包内文件及安装文件逐字节一致，所测增量包和版本不匹配输入被拒绝，安装文件未改变；此结果不涵盖其他版本，也不构成包签名或官方来源认证。
 
-GUI 的控制逻辑有自动化测试。真实 Tk 窗口启动、布局与完整桌面交互仍需在目标环境验证。`main` 分支的 [4.0.0 简体中文试用词典](../dictionaries/zh-CN/github-desktop-4.0.0.provenance.md)仅覆盖部分界面，已在 Windows x64 官方构建上离线核对版本、bundle 摘要和规则命中数。`v0.3.0` 标签的源码 ZIP 和项目构建的 wheel、sdist 均不包含此词典。
+GUI 的控制逻辑有自动化测试。真实 Tk 窗口启动、布局与完整桌面交互仍需在目标环境验证。工具 v0.4.0 的源码 ZIP、wheel 和 sdist 均附带 [4.0.0 简体中文试用词典](../dictionaries/zh-CN/github-desktop-4.0.0.provenance.md)。GUI 和 CLI 可按版本自动查找该词典。词典仅覆盖部分界面，已在 Windows x64 官方构建上离线核对版本、bundle 摘要和规则命中数。
 
 词典格式与使用流程见 [词典指南](DICTIONARY_GUIDE.md)；材料来源和授权边界见 [PROVENANCE.md](PROVENANCE.md)。

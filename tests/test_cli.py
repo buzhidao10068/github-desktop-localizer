@@ -5,7 +5,20 @@ import unittest
 from contextlib import redirect_stdout
 from unittest import mock
 
-from gdt_localizer import cli
+from gdt_localizer import cli, core
+
+
+class DefaultDictionaryTests(unittest.TestCase):
+    def test_preview_uses_exact_version_and_preserves_bundle_lock(self) -> None:
+        args = cli.build_parser().parse_args(["preview", "--app", "install"])
+        with mock.patch.object(core, "read_snapshot") as read:
+            read.return_value.version = "4.0.0"
+            read.return_value.bundle_hash = "0" * 64
+            with self.assertRaisesRegex(core.LocalizerError, "different GitHub Desktop bundle hash"):
+                cli.run(args)
+            read.return_value.version = "4.0.0-unsupported"
+            with self.assertRaisesRegex(core.LocalizerError, "Specify --dictionary"):
+                cli.run(args)
 
 
 class ApplyOutputTests(unittest.TestCase):

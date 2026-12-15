@@ -198,6 +198,19 @@ class LocalizerControllerTests(unittest.TestCase):
 
 
 class DefaultDictionaryTests(unittest.TestCase):
+    def test_bundled_trial_loads_and_rejects_a_different_bundle(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            controller = LocalizerController()
+            controller.select_install(make_install(Path(temp), version="4.0.0"))
+            self.assertEqual(controller.dictionary.source_version, "4.0.0")
+            self.assertEqual(len(controller.dictionary.rules), 922)
+            self.assertFalse(controller.can_preview)
+            path = controller.dictionary.path
+            self.assertTrue(path.with_suffix(".provenance.md").is_file())
+            dictionary = core.load_dictionary(path)
+            self.assertEqual(sum(rule.expected_matches for rule in dictionary.rules), 1153)
+            self.assertEqual(dictionary.source_bundle_sha256, "f95a7d3cccb8a6cb3472e401f5a649194cfdda31dcb566342c1ee303cc0b425e")
+
     def test_dictionary_path_uses_language_and_exact_version(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             dictionaries = Path(temp) / "dictionaries"

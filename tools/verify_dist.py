@@ -15,8 +15,11 @@ import venv
 import zipfile
 
 
+DICTIONARY_FILES = {
+    "dictionaries/zh-CN/github-desktop-4.0.0.json",
+    "dictionaries/zh-CN/github-desktop-4.0.0.provenance.md",
+}
 FORBIDDEN_COMPONENTS = {
-    "dictionaries",
     "recovered-source",
     "recovered_source",
     "decompiled-source",
@@ -110,10 +113,17 @@ def _package_source_paths(root: Path) -> set[str]:
     }
 
 
-def _wheel_files(wheel: Path, expected_name: str, expected_version: str, package_paths: set[str]) -> None:
+def _wheel_files(wheel: Path, expected_name: str, expected_version: str, root: Path) -> None:
+    package_paths = _package_source_paths(root)
+    data_paths = {f"gdt_localizer/{name}": root / name for name in DICTIONARY_FILES}
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
         safe_paths = [_safe_member_path(name) for name in names]
+        for name, source in data_paths.items():
+            if names.count(name) != 1 or archive.read(name) != source.read_bytes():
+                _fail(f"wheel must contain exactly one matching copy of {name}")
+        if not any(name.endswith((".dist-info/LICENSE", ".dist-info/licenses/LICENSE")) for name in names):
+            _fail("wheel is missing LICENSE")
         module_files = {name for name in names if name.endswith(".py") and name.startswith("gdt_localizer/")}
         if module_files != package_paths:
             missing = sorted(package_paths - module_files)
@@ -130,7 +140,7 @@ def _wheel_files(wheel: Path, expected_name: str, expected_version: str, package
             _fail("wheel is missing the gdt-localizer console entry point")
 
         for name, path in zip(names, safe_paths):
-            if name.endswith("/"):
+            if name.endswith("/") or name in data_paths:
                 continue
             if path.parts[0] == "gdt_localizer" and path.suffix != ".py":
                 _fail(f"unexpected non-source package data in wheel: {name}")
@@ -153,6 +163,7 @@ def _wheel_files(wheel: Path, expected_name: str, expected_version: str, package
 
 def _sdist_files(sdist: Path, expected_name: str, expected_version: str, root: Path) -> None:
     expected_files = {
+        *DICTIONARY_FILES,
         "README.md",
         "LICENSE",
         "pyproject.toml",
@@ -182,6 +193,10 @@ def _sdist_files(sdist: Path, expected_name: str, expected_version: str, root: P
         for required in sorted(expected_files):
             if required not in relative:
                 _fail(f"sdist is missing required source file {required}")
+        for name in DICTIONARY_FILES:
+            extracted = archive.extractfile(relative[name])
+            if extracted is None or extracted.read() != (root / name).read_bytes():
+                _fail(f"sdist data mismatch for {name}")
 
         for relative_path, member in relative.items():
             parts = PurePosixPath(relative_path).parts
@@ -234,9 +249,26 @@ def _smoke_install(wheel: Path, root: Path) -> None:
             "import pathlib, gdt_localizer; "
             "module = pathlib.Path(gdt_localizer.__file__).resolve(); "
             "prefix = pathlib.Path(__import__('sys').prefix).resolve(); "
-            "assert prefix in module.parents, (module, prefix); print(module)"
+            "assert prefix in module.parents, (module, prefix); "
+            "from gdt_localizer import core, gui; "
+            "path = gui.find_default_dictionary('4.0.0'); "
+            "assert path and module.parent in path.resolve().parents, path; "
+            "assert len(gui.DictionaryDocument.load(path).rules) == 922; "
+            "dictionary = core.load_dictionary(path); "
+            "assert dictionary.source_version == '4.0.0' and dictionary.source_bundle_sha256; "
+            "assert sum(rule.expected_matches for rule in dictionary.rules) == 1153; print(path)"
         )
         subprocess.run([str(python), "-I", "-c", import_code], cwd=temp_root, check=True)
+        app = temp_root / "resources" / "app"
+        app.mkdir(parents=True)
+        (app / "package.json").write_text('{"name":"desktop","version":"4.0.0"}', encoding="utf-8")
+        for filename in ("main.js", "renderer.js"):
+            (app / filename).write_text("const synthetic = true;", encoding="utf-8")
+        result = subprocess.run(
+            [str(cli), "preview", "--app", str(app)], cwd=temp_root, capture_output=True, text=True
+        )
+        if result.returncode != 1 or "pinned to a different GitHub Desktop bundle hash" not in result.stderr:
+            _fail(f"installed CLI did not enforce the bundled dictionary lock: {result.stderr}")
 
 
 def main() -> int:
@@ -252,10 +284,9 @@ def main() -> int:
     if len(wheels) != 1 or len(sdists) != 1:
         _fail(f"expected exactly one wheel and one .tar.gz sdist in {dist}; found {len(wheels)} and {len(sdists)}")
 
-    package_paths = _package_source_paths(root)
-    if not package_paths:
+    if not _package_source_paths(root):
         _fail("no gdt_localizer Python source files found")
-    _wheel_files(wheels[0], expected_name, expected_version, package_paths)
+    _wheel_files(wheels[0], expected_name, expected_version, root)
     _sdist_files(sdists[0], expected_name, expected_version, root)
     _smoke_install(wheels[0], root)
     print(f"Verified {wheels[0].name} and {sdists[0].name}; installed CLI smoke checks passed.")

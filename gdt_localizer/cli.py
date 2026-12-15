@@ -106,7 +106,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     inspect = sub.add_parser("preview", help="Show dictionary matches without changing app files.")
     inspect.add_argument("--app", required=True, help="Install root or resources/app directory.")
-    inspect.add_argument("--dictionary", required=True, help="Version-pinned JSON dictionary.")
+    dictionary_help = "JSON dictionary path (default: look up zh-CN for the exact app version)."
+    inspect.add_argument("--dictionary", help=dictionary_help)
     inspect.add_argument("--json", action="store_true", dest="as_json", help="Print machine-readable JSON.")
 
     export = sub.add_parser(
@@ -123,7 +124,7 @@ def build_parser() -> argparse.ArgumentParser:
         "offline-build", help="Build localized JavaScript files without changing the install."
     )
     offline_build.add_argument("--app", required=True, help="Install root or resources/app directory.")
-    offline_build.add_argument("--dictionary", required=True, help="Version-pinned JSON dictionary.")
+    offline_build.add_argument("--dictionary", help=dictionary_help)
     offline_build.add_argument(
         "--confirm-bundle-hash",
         required=True,
@@ -149,7 +150,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     apply = sub.add_parser("apply", help="Apply a reviewed dictionary after creating an original-file backup.")
     apply.add_argument("--app", required=True, help="Install root or resources/app directory.")
-    apply.add_argument("--dictionary", required=True, help="Version-pinned JSON dictionary.")
+    apply.add_argument("--dictionary", help=dictionary_help)
     apply.add_argument(
         "--confirm-bundle-hash",
         required=True,

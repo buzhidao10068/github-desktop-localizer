@@ -1,8 +1,8 @@
 # 版本锁定词典指南
 
-`main` 分支提供 [GitHub Desktop 4.0.0 简体中文试用词典](../dictionaries/zh-CN/github-desktop-4.0.0.json)，仅离线验证过 Windows x64 官方构建的部分界面文案。该词典锁定版本号和 `source_bundle_sha256`。使用前请查看[来源、许可和验证范围](../dictionaries/zh-CN/github-desktop-4.0.0.provenance.md)。
+工具 v0.4.0 的源码 ZIP、sdist 和 wheel 均提供 [GitHub Desktop 4.0.0 简体中文试用词典](../dictionaries/zh-CN/github-desktop-4.0.0.json)，仅离线验证过 Windows x64 官方构建的部分界面文案。该词典锁定版本号和 `source_bundle_sha256`。使用前请查看[来源、许可和验证范围](../dictionaries/zh-CN/github-desktop-4.0.0.provenance.md)。
 
-从 `main` 源码运行 GUI 并选择安装目录时，助手会按版本查找词典。`v0.3.0` 标签的源码 ZIP 和项目构建的 wheel、sdist 均不包含此词典。可按 [README](../README.md) 单独下载 JSON，点“打开…”手动选择，再点“生成只读预览”。
+在 GUI 中选择安装目录，或在 CLI 的 `preview`、`offline-build`、`apply` 中省略 `--dictionary`，工具会按精确版本查找词典。源码中的 `dictionaries/zh-CN/` 在安装后位于 `gdt_localizer` 包内。找不到匹配版本时，可用“打开…”或 `--dictionary` 指定自己的词典。应用和离线构建仍须提供预览得到的两项摘要。
 
 `template` 命令只生成占位示例。词典作者应在自己有权使用的 GitHub Desktop 安装副本上逐版本采集和验证。
 

@@ -11,7 +11,6 @@ import hashlib
 import json
 import os
 import queue
-import re
 import tempfile
 import threading
 import tkinter as tk
@@ -22,38 +21,12 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from typing import Any, Callable
 
 from . import core
+from .core import find_default_dictionary
 
 
 _RULE_FILES = core.APP_FILES
 _RULE_FIELDS = {"id", "file", "source", "replacement", "expected_matches", "group"}
-_VERSION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 MAX_DIFF_CHARS = 40_000
-
-
-def find_default_dictionary(version: str, dictionaries_dir: str | Path | None = None) -> Path | None:
-    """Find a user-provided zh-CN dictionary for one exact app version."""
-    if not _VERSION_RE.fullmatch(version):
-        return None
-    filename = f"github-desktop-{version}.json"
-    roots: list[Path] = []
-    if dictionaries_dir is not None:
-        roots.append(Path(dictionaries_dir).expanduser())
-    roots.extend(
-        (
-            Path(__file__).resolve().parent.parent / "dictionaries",
-            Path(os.environ.get("PROGRAMDATA", Path.home())) / "GitHubDesktopLocalizer" / "dictionaries",
-        )
-    )
-    seen: set[str] = set()
-    for root in roots:
-        candidate = root / "zh-CN" / filename
-        key = os.path.normcase(str(candidate))
-        if key in seen:
-            continue
-        seen.add(key)
-        if candidate.is_file() and not candidate.is_symlink():
-            return candidate
-    return None
 
 
 class DictionaryDocument:
@@ -87,7 +60,7 @@ class DictionaryDocument:
 
     @classmethod
     def new(cls, version: str, source_bundle_sha256: str | None = None) -> "DictionaryDocument":
-        if not _VERSION_RE.fullmatch(version):
+        if not core.VERSION_RE.fullmatch(version):
             raise core.LocalizerError("Enter a valid GitHub Desktop version before creating a dictionary.")
         if source_bundle_sha256 is not None and not core._SHA256_RE.fullmatch(source_bundle_sha256):
             raise core.LocalizerError("The selected app bundle hash is invalid.")
