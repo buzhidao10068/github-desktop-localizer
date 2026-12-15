@@ -1,0 +1,262 @@
+"""Check release archives and smoke-test the installed console command."""
+
+from __future__ import annotations
+
+import email.parser
+import os
+import argparse
+from pathlib import Path, PurePosixPath
+import re
+import subprocess
+import sys
+import tarfile
+import tempfile
+import venv
+import zipfile
+
+
+FORBIDDEN_COMPONENTS = {
+    "dictionaries",
+    "recovered-source",
+    "recovered_source",
+    "decompiled-source",
+    "decompiled_source",
+    "reverse-engineered",
+    "reverse_engineered",
+}
+FORBIDDEN_SUFFIXES = {
+    ".exe",
+    ".dll",
+    ".msi",
+    ".dmg",
+    ".app",
+    ".appx",
+    ".msix",
+    ".deb",
+    ".rpm",
+    ".pkg",
+    ".appimage",
+    ".asar",
+    ".pdb",
+    ".cs",
+    ".xaml",
+    ".resx",
+    ".sln",
+    ".csproj",
+    ".zh",
+    ".so",
+    ".dylib",
+    ".pyd",
+    ".bin",
+    ".7z",
+    ".rar",
+    ".zip",
+}
+EGG_INFO_FILES = {
+    "PKG-INFO",
+    "SOURCES.txt",
+    "dependency_links.txt",
+    "entry_points.txt",
+    "requires.txt",
+    "top_level.txt",
+    "not-zip-safe",
+    "zip-safe",
+}
+
+
+def _fail(message: str) -> None:
+    raise SystemExit(f"distribution verification failed: {message}")
+
+
+def _safe_member_path(name: str) -> PurePosixPath:
+    path = PurePosixPath(name)
+    if path.is_absolute() or ".." in path.parts or "\\" in name:
+        _fail(f"unsafe archive member path: {name}")
+    lowered_parts = {part.lower() for part in path.parts}
+    if lowered_parts & FORBIDDEN_COMPONENTS:
+        _fail(f"forbidden release material: {name}")
+    if path.suffix.lower() in FORBIDDEN_SUFFIXES:
+        _fail(f"binary, legacy, or installed-app file in release: {name}")
+    return path
+
+
+def _project_metadata(root: Path) -> tuple[str, str]:
+    text = (root / "pyproject.toml").read_text(encoding="utf-8")
+    project = re.search(r"(?ms)^\[project\]\s*(.*?)(?=^\[|\Z)", text)
+    if not project:
+        _fail("pyproject.toml has no [project] section")
+    name = re.search(r'(?m)^name\s*=\s*["\']([^"\']+)["\']\s*$', project.group(1))
+    version = re.search(r'(?m)^version\s*=\s*["\']([^"\']+)["\']\s*$', project.group(1))
+    if not name or not version:
+        _fail("could not read project name and version from pyproject.toml")
+    return name.group(1), version.group(1)
+
+
+def _metadata(raw: bytes, artifact: str, expected_name: str, expected_version: str) -> None:
+    message = email.parser.BytesParser().parsebytes(raw)
+    normalized_name = re.sub(r"[-_.]+", "-", message.get("Name", "")).lower()
+    if normalized_name != re.sub(r"[-_.]+", "-", expected_name).lower():
+        _fail(f"{artifact} metadata has unexpected project name {message.get('Name')!r}")
+    if message.get("Version") != expected_version:
+        _fail(f"{artifact} metadata version is {message.get('Version')!r}, expected {expected_version}")
+
+
+def _package_source_paths(root: Path) -> set[str]:
+    package = root / "gdt_localizer"
+    return {
+        "gdt_localizer/" + path.relative_to(package).as_posix()
+        for path in package.rglob("*.py")
+        if path.is_file()
+    }
+
+
+def _wheel_files(wheel: Path, expected_name: str, expected_version: str, package_paths: set[str]) -> None:
+    with zipfile.ZipFile(wheel) as archive:
+        names = archive.namelist()
+        safe_paths = [_safe_member_path(name) for name in names]
+        module_files = {name for name in names if name.endswith(".py") and name.startswith("gdt_localizer/")}
+        if module_files != package_paths:
+            missing = sorted(package_paths - module_files)
+            extra = sorted(module_files - package_paths)
+            _fail(f"wheel package source mismatch; missing={missing}, extra={extra}")
+
+        metadata_files = [name for name in names if name.endswith(".dist-info/METADATA")]
+        entry_point_files = [name for name in names if name.endswith(".dist-info/entry_points.txt")]
+        if len(metadata_files) != 1 or len(entry_point_files) != 1:
+            _fail("wheel must contain one .dist-info/METADATA and entry_points.txt")
+        _metadata(archive.read(metadata_files[0]), wheel.name, expected_name, expected_version)
+        entry_points = archive.read(entry_point_files[0]).decode("utf-8")
+        if not re.search(r"(?m)^gdt-localizer\s*=\s*gdt_localizer\.cli:main\s*$", entry_points):
+            _fail("wheel is missing the gdt-localizer console entry point")
+
+        for name, path in zip(names, safe_paths):
+            if name.endswith("/"):
+                continue
+            if path.parts[0] == "gdt_localizer" and path.suffix != ".py":
+                _fail(f"unexpected non-source package data in wheel: {name}")
+            if path.parts[0] == "gdt_localizer":
+                continue
+            if (
+                len(path.parts) == 2
+                and path.parts[0].endswith(".dist-info")
+                and path.parts[1] in {"METADATA", "WHEEL", "RECORD", "entry_points.txt", "top_level.txt", "LICENSE"}
+            ):
+                continue
+            if (
+                len(path.parts) == 3
+                and path.parts[0].endswith(".dist-info")
+                and path.parts[1:] == ("licenses", "LICENSE")
+            ):
+                continue
+            _fail(f"unexpected file outside package and wheel metadata: {name}")
+
+
+def _sdist_files(sdist: Path, expected_name: str, expected_version: str, root: Path) -> None:
+    expected_files = {
+        "README.md",
+        "LICENSE",
+        "pyproject.toml",
+        "MANIFEST.in",
+        ".github/workflows/tests.yml",
+        *[path.relative_to(root).as_posix() for path in (root / "docs").glob("*.md") if path.is_file()],
+        *[path.relative_to(root).as_posix() for path in (root / "tests").rglob("*.py") if path.is_file()],
+        *[path.relative_to(root).as_posix() for path in (root / "tools").rglob("*.py") if path.is_file()],
+        *[path.relative_to(root).as_posix() for path in (root / "gdt_localizer").rglob("*.py") if path.is_file()],
+    }
+    with tarfile.open(sdist, "r:gz") as archive:
+        files = [member for member in archive.getmembers() if member.isfile()]
+        relative: dict[str, tarfile.TarInfo] = {}
+        top_levels: set[str] = set()
+        for member in files:
+            path = _safe_member_path(member.name)
+            if not path.parts:
+                _fail(f"invalid source archive member: {member.name}")
+            top_levels.add(path.parts[0])
+            relative_path = PurePosixPath(*path.parts[1:]).as_posix()
+            if relative_path in relative:
+                _fail(f"duplicate source archive member: {relative_path}")
+            relative[relative_path] = member
+
+        if len(top_levels) != 1:
+            _fail(f"sdist must contain one top-level directory, found {sorted(top_levels)}")
+        for required in sorted(expected_files):
+            if required not in relative:
+                _fail(f"sdist is missing required source file {required}")
+
+        for relative_path, member in relative.items():
+            parts = PurePosixPath(relative_path).parts
+            if relative_path in expected_files or relative_path in {"PKG-INFO", "setup.cfg"}:
+                continue
+            if len(parts) == 2 and parts[0].endswith(".egg-info") and parts[1] in EGG_INFO_FILES:
+                continue
+            _fail(f"unexpected file in sdist: {relative_path}")
+
+        metadata_member = relative.get("PKG-INFO")
+        if metadata_member is None:
+            _fail("sdist is missing PKG-INFO")
+        extracted = archive.extractfile(metadata_member)
+        if extracted is None:
+            _fail("could not read sdist PKG-INFO")
+        _metadata(extracted.read(), sdist.name, expected_name, expected_version)
+
+
+def _smoke_install(wheel: Path, root: Path) -> None:
+    with tempfile.TemporaryDirectory(prefix="gdt-dist-verify-") as temporary:
+        temp_root = Path(temporary).resolve()
+        try:
+            temp_root.relative_to(root.resolve())
+        except ValueError:
+            pass
+        else:
+            _fail(f"temporary installation directory is inside the source tree: {temp_root}")
+
+        environment = temp_root / "venv"
+        venv.EnvBuilder(with_pip=True).create(environment)
+        windows = os.name == "nt"
+        scripts = environment / ("Scripts" if windows else "bin")
+        python = scripts / ("python.exe" if windows else "python")
+        cli = scripts / ("gdt-localizer.exe" if windows else "gdt-localizer")
+        subprocess.run(
+            [str(python), "-m", "pip", "install", "--no-index", "--no-deps", str(wheel.resolve())],
+            cwd=temp_root,
+            check=True,
+        )
+        if not cli.is_file():
+            _fail(f"installed console command was not created: {cli}")
+        for arguments in (["--help"], ["import-legacy", "--help"]):
+            subprocess.run([str(cli), *arguments], cwd=temp_root, check=True, capture_output=True, text=True)
+
+        import_code = (
+            "import pathlib, gdt_localizer; "
+            "module = pathlib.Path(gdt_localizer.__file__).resolve(); "
+            "prefix = pathlib.Path(__import__('sys').prefix).resolve(); "
+            "assert prefix in module.parents, (module, prefix); print(module)"
+        )
+        subprocess.run([str(python), "-I", "-c", import_code], cwd=temp_root, check=True)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Verify the built wheel and source archive.")
+    parser.add_argument("dist", nargs="?", help="Directory containing the wheel and source archive (default: dist/).")
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    dist = Path(args.dist).resolve() if args.dist else root / "dist"
+    expected_name, expected_version = _project_metadata(root)
+    distribution = re.sub(r"[-_.]+", "_", expected_name).lower()
+    wheels = sorted(dist.glob(f"{distribution}-{expected_version}-*.whl"))
+    sdists = sorted(dist.glob(f"{distribution}-{expected_version}.tar.gz"))
+    if len(wheels) != 1 or len(sdists) != 1:
+        _fail(f"expected exactly one wheel and one .tar.gz sdist in {dist}; found {len(wheels)} and {len(sdists)}")
+
+    package_paths = _package_source_paths(root)
+    if not package_paths:
+        _fail("no gdt_localizer Python source files found")
+    _wheel_files(wheels[0], expected_name, expected_version, package_paths)
+    _sdist_files(sdists[0], expected_name, expected_version, root)
+    _smoke_install(wheels[0], root)
+    print(f"Verified {wheels[0].name} and {sdists[0].name}; installed CLI smoke checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

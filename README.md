@@ -9,6 +9,7 @@
 - 查找若干常见 GitHub Desktop 安装位置，或使用显式指定的安装目录。
 - 通过 CLI 或 Tkinter 桌面界面编辑词典、预览、应用与恢复。
 - 读取 `package.json` 中的版本，并要求词典与该版本完全一致。
+- 使用 `import-legacy` 把用户自行提供的旧 `.zh` 词典转换为版本与文件摘要锁定的 JSON，并记录来源声明；导入后仍须预览。
 - 预览精确文本匹配、预期命中数、文件哈希和统一 diff；`preview` 不修改安装文件。
 - 应用前要求显式确认预览所得的 bundle 哈希和词典 SHA-256，备份原文件，并在文件变化或命中数不符时拒绝写入。
 - 校验备份记录和当前文件后恢复原文件；检测到用户改动或版本变化时拒绝覆盖。
@@ -93,6 +94,28 @@ $Gdt = ".\.venv\Scripts\gdt-localizer.exe"
 
 默认备份位置为 Windows `%LOCALAPPDATA%\GitHubDesktopLocalizer\backups`、macOS `~/Library/Application Support/GitHubDesktopLocalizer/backups`，以及 Linux `$XDG_DATA_HOME/github-desktop-localizer/backups`（未设置时为 `~/.local/share/github-desktop-localizer/backups`）。可用 `--backup-dir` 指定其他位置；之后列出或恢复时也要传入相同目录。
 
+### 导入本地旧词典
+
+`import-legacy` 接受用户自行提供的 UTF-8 `.zh` 文件，每个非空行必须使用 `Key>*.*<Value>*.*<Group>*.*<Type` 四字段格式，最后一个字段只能是 `main.js` 或 `renderer.js`。导入会读取所选 GitHub Desktop 安装，核对精确版本，统计实际命中数，并生成绑定该安装文件摘要的 `dictionary.json` 和记录来源声明的 `provenance.json`。输出目录必须尚不存在，且不能位于应用安装树内。
+
+```powershell
+$Import = ".\.local\import-3.7.1"
+& $Gdt import-legacy --input ".\my-dictionary.zh" `
+  --app $App `
+  --source-version "3.7.1" `
+  --output $Import `
+  --source "填写实际取得来源" `
+  --author "填写词典作者；不明时填 unknown" `
+  --license "填写实际数据许可；不明时填 unknown"
+
+$Dictionary = Join-Path $Import "dictionary.json"
+& $Gdt preview --app $App --dictionary $Dictionary --json
+```
+
+默认情况下，重复原文、空译文、与原文相同的译文，以及未命中当前安装的词条都会使导入失败。审阅数据后，可分别使用 `--deduplicate-identical` 合并同一文件中原文与译文均相同的记录、`--skip-inactive` 跳过空译文或未改变原文的记录、`--skip-missing` 跳过未命中的记录；处理明细会写入来源记录。同一原文对应不同译文、实际匹配区间交叠等冲突仍会拒绝，必须手动整理后再导入。
+
+来源、作者和许可是用户声明，工具不验证其真实性；转换不授予数据再分发权。本仓库忽略 `.local/`，便于将本地导入结果留在工作区。导入和命中成功也不等于译文语境正确，仍须逐条审阅预览结果。详细要求见 [词典指南](docs/DICTIONARY_GUIDE.md)。
+
 ### 离线文件包
 
 离线命令只在明确指定的新输出目录中写文件，并拒绝在所选 GitHub Desktop 安装树内创建输出。以下示例中三个目标目录必须事先不存在：
@@ -124,7 +147,7 @@ $Preview = & $Gdt preview --app $App --dictionary $Dictionary --json | ConvertFr
 
 词典格式、版本锁定、溯源和贡献要求见 [docs/DICTIONARY_GUIDE.md](docs/DICTIONARY_GUIDE.md)。本工具执行字面字符串替换，不解析 JavaScript，也不验证安装包签名或来源。每个替换只针对原始文件中预先找到的匹配区间；新译文不会再次扫描或级联替换。规则的实际匹配区间若互相重叠，预览会报错。`bundle_sha256` 仅组合应用版本与两个目标文件的哈希，不代表整个安装包的完整性。
 
-旧工具的静态分析记录提到过离线输出能力，但现有证据不足以证明其跨平台行为等价；旧 `--export-latest-js` 的输入来源及覆盖行为也尚未核实。因此，本项目提供的是明确界定的独立 CLI 流程，不声称与旧工具功能等价。来源边界见 [docs/PROVENANCE.md](docs/PROVENANCE.md)。
+对旧工具的静态检查已确认：旧 CLI 的 `--apply` / `--restore` 生成平台目录中的覆盖文件，GUI 才直接部署到安装目录；旧 `--export-latest-js` 会准备或复用本机版本的备份，优先从附近对应版本的 `.nupkg` 提取文件，失败时复制当前安装文件，最后覆盖目标目录中的同名文件。因此，旧导出也不能一概视作未修改的官方原件。尚未做运行等价验证，具体能力与差异见 [功能对照](docs/FEATURES.md)，来源边界见 [docs/PROVENANCE.md](docs/PROVENANCE.md)。
 
 运行测试：
 

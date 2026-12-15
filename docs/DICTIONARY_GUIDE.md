@@ -51,6 +51,42 @@
 
 `bundle_sha256` 是版本号与 `main.js`、`renderer.js` 哈希的组合值；它不覆盖 GitHub Desktop 安装包中的其他文件，不证明安装包来自官方，也不由词典解析器校验。运行 `apply` 时，必须把本次 `preview --json` 输出的 `bundle_sha256` 和 `dictionary_sha256` 分别通过 `--confirm-bundle-hash` 与 `--confirm-dictionary-sha256` 传入。这样，若目标文件或词典在预览后变化，工具会拒绝继续写入。
 
+## 导入已有的本地 `.zh` 文件
+
+`import-legacy` 读取用户提供的 UTF-8 文件（可带 BOM），每个非空行必须恰好包含四个字段：
+
+```text
+Example source>*.*<示例译文>*.*<example group>*.*<renderer.js
+```
+
+这个示例只展示格式。第一字段是原文，第二字段是译文，第三字段是分组（可留空），第四字段必须为 `main.js` 或 `renderer.js`，不接受其他文件名。字段不能含 NUL 或控制字符；原文、译文和分组可含制表符。导入不解析 JavaScript 转义，也不会把字面量 `\n` 自动变成换行。
+
+```powershell
+$Import = ".\.local\import-3.7.1"
+& $Gdt import-legacy --input ".\my-dictionary.zh" `
+  --app $App `
+  --source-version "3.7.1" `
+  --output $Import `
+  --source "填写实际取得来源" `
+  --author "填写词典作者；不明时填 unknown" `
+  --license "填写实际数据许可；不明时填 unknown"
+
+$Dictionary = Join-Path $Import "dictionary.json"
+& $Gdt preview --app $App --dictionary $Dictionary --json
+```
+
+`--source-version` 必须与所选安装的 `package.json` 版本一致。工具在当前两份 JavaScript 文件中实测每条原文的非重叠命中次数，将其保存为 `expected_matches`，并将安装摘要保存为 `source_bundle_sha256`。因此，导入会把规则绑定到当前文件状态；它不判断当前安装是否来自官方，也不能证明旧词典本来适配这一版本。请在未被修改的可信安装上准备词典，再逐条检查 diff 和译文语境。
+
+默认使用严格模式。以下选项必须明确传入，处理结果会分别记录在 `provenance.json` 中：
+
+- `--deduplicate-identical`：仅合并同一目标文件中原文和译文都相同的重复记录，保留第一条及其分组，并记录被合并的行号与分组。译文不同的重复原文始终报错。
+- `--skip-inactive`：跳过并记录空译文或译文与原文相同的记录。
+- `--skip-missing`：跳过并记录原文在当前目标文件中未命中的记录。被跳过的内容不会进入生成词典，不能据此宣称这些界面已汉化。
+
+存在真实匹配区间交叠、非法格式、控制字符、未支持的目标文件、超出大小限制等情况时仍会拒绝导入。没有任何可用规则时不生成词典。输出目录必须尚不存在，且不得位于所选应用安装树内；导入不修改安装文件。导入结果不能自动解决旧词典的冲突或应用升级造成的变化。
+
+来源记录包含输入文件摘要、生成词典摘要、应用版本、bundle 摘要、规则数量和跳过或合并的明细；`declared_by_user` 保存用户填写的来源、作者与许可，并明确标记 `declarations_verified: false`。这些声明不会被独立验证，填写 `unknown` 也不会产生再分发授权。`.local/` 已被 Git 忽略；准备公开词典时，应在核实许可和内容后另行整理可提交的数据与说明。
+
 ## 离线构建与恢复文件
 
 离线文件命令使用同一套版本锁定词典和文本匹配规则。先对目标安装运行 `preview --json`，核实版本、文件摘要、所有规则的实际命中数和 diff，再将词典用于 `offline-build`。它把本地化后的 `main.js`、`renderer.js` 和来源清单写到用户指定的新目录，不改写该安装。

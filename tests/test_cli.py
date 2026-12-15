@@ -93,6 +93,60 @@ class ApplyOutputTests(unittest.TestCase):
                     operation.assert_called_once_with("exported", "restored", app_value="install")
                 self.assertIn(result["output_dir"], output.getvalue())
 
+    def test_import_legacy_parses_options_and_dispatches_exact_arguments(self) -> None:
+        args = cli.build_parser().parse_args(
+            [
+                "import-legacy",
+                "--input",
+                "Windows.zh",
+                "--output",
+                "converted",
+                "--app",
+                "install",
+                "--source-version",
+                "3.7.1",
+                "--source",
+                "Owner supplied file",
+                "--author",
+                "unknown",
+                "--license",
+                "unknown",
+                "--skip-missing",
+                "--deduplicate-identical",
+                "--skip-inactive",
+            ]
+        )
+        result = {
+            "rule_count": 1685,
+            "version": "3.7.1",
+            "dictionary": "converted/dictionary.json",
+            "provenance": "converted/provenance.json",
+            "skipped_missing_count": 2,
+            "deduplicated_identical_count": 5,
+            "skipped_inactive_count": 2,
+        }
+        output = io.StringIO()
+
+        with mock.patch("gdt_localizer.cli.import_legacy_dictionary", return_value=result) as operation:
+            with redirect_stdout(output):
+                self.assertEqual(cli.run(args), 0)
+
+        operation.assert_called_once_with(
+            "Windows.zh",
+            "converted",
+            "install",
+            source_version="3.7.1",
+            source="Owner supplied file",
+            author="unknown",
+            license_name="unknown",
+            skip_missing=True,
+            deduplicate_identical=True,
+            skip_inactive=True,
+        )
+        self.assertIn("identical duplicate rules: 5", output.getvalue())
+        self.assertIn("inactive rules: 2", output.getvalue())
+        self.assertIn("unmatched rules: 2", output.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

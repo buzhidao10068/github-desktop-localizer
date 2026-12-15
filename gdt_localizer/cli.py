@@ -24,6 +24,7 @@ from .core import (
     restore_offline_export,
     write_dictionary_template,
 )
+from .legacy import import_legacy_dictionary
 
 
 def _json(value: Any) -> str:
@@ -75,6 +76,33 @@ def build_parser() -> argparse.ArgumentParser:
     template = sub.add_parser("template", help="Create a starter dictionary for one installed version.")
     template.add_argument("--app", required=True, help="Install root or resources/app directory.")
     template.add_argument("--output", required=True, help="New JSON file path; existing files are never overwritten.")
+
+    legacy = sub.add_parser(
+        "import-legacy",
+        help="Convert a local legacy .zh dictionary into a version-pinned JSON dictionary.",
+    )
+    legacy.add_argument("--input", required=True, help="User-supplied UTF-8 .zh dictionary file.")
+    legacy.add_argument("--output", required=True, help="New output directory for dictionary.json and provenance.json.")
+    legacy.add_argument("--app", required=True, help="Install root or resources/app directory to verify rules against.")
+    legacy.add_argument("--source-version", required=True, help="Exact version read from the selected app.")
+    legacy.add_argument("--source", required=True, help="User declaration describing where the dictionary came from.")
+    legacy.add_argument("--author", required=True, help="User declaration of the dictionary author; use 'unknown' if needed.")
+    legacy.add_argument("--license", required=True, help="User declaration of the dictionary data license; use 'unknown' if needed.")
+    legacy.add_argument(
+        "--skip-missing",
+        action="store_true",
+        help="Omit and record entries that do not match the selected app bundle.",
+    )
+    legacy.add_argument(
+        "--deduplicate-identical",
+        action="store_true",
+        help="Keep the first entry when file, source, and replacement agree; record later duplicates.",
+    )
+    legacy.add_argument(
+        "--skip-inactive",
+        action="store_true",
+        help="Omit and record entries with an empty replacement or replacement equal to source.",
+    )
 
     inspect = sub.add_parser("preview", help="Show dictionary matches without changing app files.")
     inspect.add_argument("--app", required=True, help="Install root or resources/app directory.")
@@ -161,6 +189,32 @@ def run(args: argparse.Namespace) -> int:
         write_dictionary_template(args.output, snapshot.version)
         print(f"Created an example dictionary for GitHub Desktop {snapshot.version}: {Path(args.output)}")
         print("Edit its source/replacement strings, then run preview. The example rule is not a translation.")
+        return 0
+
+    if args.command == "import-legacy":
+        result = import_legacy_dictionary(
+            args.input,
+            args.output,
+            args.app,
+            source_version=args.source_version,
+            source=args.source,
+            author=args.author,
+            license_name=args.license,
+            skip_missing=args.skip_missing,
+            deduplicate_identical=args.deduplicate_identical,
+            skip_inactive=args.skip_inactive,
+        )
+        print(f"Imported {result['rule_count']} verified rule(s) for GitHub Desktop {result['version']}.")
+        print(f"Dictionary: {result['dictionary']}")
+        print(f"Provenance: {result['provenance']}")
+        if result["skipped_missing_count"]:
+            print(f"Skipped and recorded unmatched rules: {result['skipped_missing_count']}")
+        if result["deduplicated_identical_count"]:
+            print(f"Collapsed and recorded identical duplicate rules: {result['deduplicated_identical_count']}")
+        if result["skipped_inactive_count"]:
+            print(f"Skipped and recorded inactive rules: {result['skipped_inactive_count']}")
+        print("Source, author, and license are user declarations; conversion does not grant redistribution rights.")
+        print("Run preview against this dictionary and the same app before applying it.")
         return 0
 
     if args.command == "preview":
