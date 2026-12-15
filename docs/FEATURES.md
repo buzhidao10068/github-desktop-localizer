@@ -24,6 +24,6 @@
 
 另在本机 Windows GitHub Desktop 3.7.1 上验证了用户选择的完整 `.nupkg`：读取及导出的 `main.js`、`renderer.js` 均与包内文件及安装文件逐字节一致，所测增量包和版本不匹配输入被拒绝，安装文件未改变；此结果不涵盖其他版本，也不构成包签名或官方来源认证。
 
-GUI 的控制逻辑有自动化测试；真实 Tk 窗口启动、布局与完整桌面交互仍需用户在目标环境验证。仓库当前不附带可直接应用的正式中文词典，所以本次发布交付的是源码可审查的工具和导入流程，不代表已经完成某个 GitHub Desktop 版本的全部中文翻译。
+GUI 的控制逻辑有自动化测试。真实 Tk 窗口启动、布局与完整桌面交互仍需在目标环境验证。`main` 分支的 [4.0.0 简体中文试用词典](../dictionaries/zh-CN/github-desktop-4.0.0.provenance.md)仅覆盖部分界面，已在 Windows x64 官方构建上离线核对版本、bundle 摘要和规则命中数。`v0.3.0` 标签的源码 ZIP 和项目构建的 wheel、sdist 均不包含此词典。
 
 词典格式与使用流程见 [词典指南](DICTIONARY_GUIDE.md)；材料来源和授权边界见 [PROVENANCE.md](PROVENANCE.md)。

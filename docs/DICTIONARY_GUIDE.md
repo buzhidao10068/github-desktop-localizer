@@ -1,6 +1,10 @@
 # 版本锁定词典指南
 
-本仓库目前不附带可直接应用的 GitHub Desktop 中文词典。`template` 命令生成的规则是占位示例，不是翻译，也不能当作任何真实版本的兼容证明。词典作者应在自己有权使用的 GitHub Desktop 安装副本上逐版本采集和验证。
+`main` 分支提供 [GitHub Desktop 4.0.0 简体中文试用词典](../dictionaries/zh-CN/github-desktop-4.0.0.json)，仅离线验证过 Windows x64 官方构建的部分界面文案。该词典锁定版本号和 `source_bundle_sha256`。使用前请查看[来源、许可和验证范围](../dictionaries/zh-CN/github-desktop-4.0.0.provenance.md)。
+
+从 `main` 源码运行 GUI 并选择安装目录时，助手会按版本查找词典。`v0.3.0` 标签的源码 ZIP 和项目构建的 wheel、sdist 均不包含此词典。可按 [README](../README.md) 单独下载 JSON，点“打开…”手动选择，再点“生成只读预览”。
+
+`template` 命令只生成占位示例。词典作者应在自己有权使用的 GitHub Desktop 安装副本上逐版本采集和验证。
 
 ## JSON 格式
 
@@ -117,7 +121,7 @@ $Preview = & $Gdt preview --app $App --dictionary $Dictionary --json | ConvertFr
 
 - 只贡献作者有权提交的译文和最少量的必要源字符串。提交者须声明源文本的取得方式、译文作者以及明确的数据许可；MIT 代码许可不会自动覆盖词典。
 - 不提交 EXE、安装包、`.asar`、完整 `main.js` / `renderer.js`、复制的旧词库、截图包或其他上游资源。不要把工具示例或未验证机翻标为正式词条。
-- 词典文件路径应包含语言和精确版本，例如 `dictionaries/zh-CN/github-desktop-3.7.1.json`；同目录放置相应来源记录，例如 `github-desktop-3.7.1.provenance.md`。仓库当前没有已核实来源和许可的正式词典。
+- 词典文件路径应包含语言和精确版本，例如 `dictionaries/zh-CN/github-desktop-4.0.0.json`。同目录放置相应来源记录，例如 `github-desktop-4.0.0.provenance.md`。
 - PR 说明应包含目标 GitHub Desktop 版本、测试系统、预览摘要、规则条数、许可声明及 `preview --json` 结果的审阅者说明。不要将本机用户名、完整个人路径或其他私人信息写入记录。
 - 只接受对已列支持范围有效、可由另一位维护者复核的词典。仓库作者不会因提交词典而声称拥有 GitHub Desktop 文本或第三方翻译的权利。
 
