@@ -113,6 +113,10 @@ def build_parser() -> argparse.ArgumentParser:
         "export", help="Copy an install's JavaScript files and record their observed hashes."
     )
     export.add_argument("--app", required=True, help="Install root or resources/app directory.")
+    export.add_argument(
+        "--package",
+        help="Optional local .nupkg; its GitHub Desktop ID and version must match --app exactly.",
+    )
     export.add_argument("--output", required=True, help="New output directory; existing paths are never reused.")
 
     offline_build = sub.add_parser(
@@ -226,12 +230,14 @@ def run(args: argparse.Namespace) -> int:
         return 0 if all(rule["matches_expected"] for rule in result["rules"]) else 2
 
     if args.command == "export":
-        result = export_install_files(args.app, args.output)
+        result = export_install_files(args.app, args.output, package_path=args.package)
         print(f"Exported GitHub Desktop {result['version']} JavaScript files.")
         print(f"Output: {result['output_dir']}")
+        if result.get("source_kind") == "user-selected-local-nupkg":
+            print(f"Local package: {result['source_name']}")
         print(f"Source bundle SHA-256: {result['source_bundle_sha256']}")
         print(f"Manifest: {result['manifest']}")
-        print("The export records observed local files; it does not verify official or pristine provenance.")
+        print("The export records the selected local source; it does not verify official or pristine provenance.")
         return 0
 
     if args.command == "offline-build":

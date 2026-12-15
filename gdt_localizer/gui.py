@@ -311,8 +311,40 @@ class LocalizerController:
         return self.dictionary.path if self.dictionary else None
 
     @property
+    def dictionary_mismatch_reason(self) -> str | None:
+        """Explain why the open dictionary does not target the selected install."""
+        if not self.dictionary or not self.app_version or not self.app_bundle_sha256:
+            return None
+        dictionary_version = self.dictionary.source_version.strip()
+        if dictionary_version != self.app_version:
+            return (
+                f"Dictionary is for GitHub Desktop {dictionary_version}, but the selected installation "
+                f"is {self.app_version}."
+            )
+        dictionary_bundle = self.dictionary.source_bundle_sha256
+        if dictionary_bundle is not None and dictionary_bundle.casefold() != self.app_bundle_sha256.casefold():
+            return "Dictionary is pinned to a different GitHub Desktop app bundle."
+        return None
+
+    @property
+    def dictionary_matches_install(self) -> bool:
+        return bool(
+            self.app_dir
+            and self.app_version
+            and self.app_bundle_sha256
+            and self.dictionary
+            and self.dictionary_mismatch_reason is None
+        )
+
+    @property
     def can_preview(self) -> bool:
-        return bool(self.app_dir and self.dictionary and self.dictionary.path and not self.dictionary.dirty)
+        return bool(
+            self.app_dir
+            and self.dictionary
+            and self.dictionary.path
+            and not self.dictionary.dirty
+            and self.dictionary_matches_install
+        )
 
     @property
     def can_apply(self) -> bool:
@@ -324,6 +356,7 @@ class LocalizerController:
             and self.dictionary
             and self.dictionary.path
             and not self.dictionary.dirty
+            and self.dictionary_matches_install
             and result.get("bundle_sha256") == self.app_bundle_sha256
             and all(rule.get("matches_expected") for rule in result.get("rules", []))
             and bool(result.get("rules"))
@@ -343,7 +376,11 @@ class LocalizerController:
         snapshot = core.read_snapshot(app_value)
         if self.dictionary and self.dictionary.dirty and self.dictionary.source_version != snapshot.version:
             raise core.LocalizerError("Save or discard the edited dictionary before selecting a different app version.")
-        changed_install = self.app_dir != snapshot.app_dir or self.app_bundle_sha256 != snapshot.bundle_hash
+        changed_install = (
+            self.app_dir != snapshot.app_dir
+            or self.app_version != snapshot.version
+            or self.app_bundle_sha256 != snapshot.bundle_hash
+        )
         self.app_dir = snapshot.app_dir
         self.app_version = snapshot.version
         self.app_bundle_sha256 = snapshot.bundle_hash
@@ -413,6 +450,11 @@ class LocalizerController:
         self._changed()
 
     def begin_preview(self) -> PreviewRequest:
+        mismatch_reason = self.dictionary_mismatch_reason
+        if mismatch_reason:
+            raise core.LocalizerError(
+                f"{mismatch_reason} Open, import, or create a dictionary for the selected installation."
+            )
         if not self.can_preview:
             raise core.LocalizerError("Select an installation and save a valid dictionary before previewing.")
         assert self.app_dir is not None and self.dictionary is not None and self.dictionary.path is not None
@@ -795,7 +837,6 @@ class LocalizerWindow:
         if installs:
             self.install_var.set(displays[0])
             self._select_install_path(installs[0]["path"])
-            self.status_var.set(f"检测到 GitHub Desktop {installs[0]['version']}。")
         else:
             self.status_var.set("未检测到常见安装位置；可以手动选择 GitHub Desktop 安装目录。")
 
@@ -813,10 +854,7 @@ class LocalizerWindow:
             self._sync_dictionary_path()
             self._refresh_rules()
             self._refresh_controls()
-            if self.controller.dictionary is None:
-                self.status_var.set(f"已选择 GitHub Desktop {info['version']}；没有找到对应版本的内置词典。")
-            else:
-                self.status_var.set(f"已选择 GitHub Desktop {info['version']}。请检查词典并生成预览。")
+            self._set_dictionary_status(f"已选择 GitHub Desktop {info['version']}。请检查词典并生成预览。")
         except Exception as exc:
             self._show_error(exc)
 
@@ -841,6 +879,15 @@ class LocalizerWindow:
         path = self.controller.dictionary_path
         self.dictionary_var.set(str(path) if path else "（尚未打开词典）")
 
+    def _set_dictionary_status(self, message: str) -> None:
+        version = self.controller.app_version
+        if version and not self.controller.dictionary_matches_install:
+            message = (
+                f"当前词典未匹配 GitHub Desktop {version} 的版本或应用文件。"
+                "请打开、导入或新建适用于该安装的词典，再生成预览。"
+            )
+        self.status_var.set(message)
+
     def _open_dictionary(self) -> None:
         selected = filedialog.askopenfilename(
             title="打开版本词典",
@@ -860,7 +907,7 @@ class LocalizerWindow:
             self._sync_dictionary_path()
             self._refresh_rules()
             self._refresh_controls()
-            self.status_var.set("词典已打开；保存后再预览和应用。")
+            self._set_dictionary_status("词典已打开；请生成预览后再应用。")
         except Exception as exc:
             self._show_error(exc)
 
@@ -905,7 +952,7 @@ class LocalizerWindow:
             self.controller.save_dictionary(path, overwrite=overwrite)
             self._sync_dictionary_path()
             self._refresh_controls()
-            self.status_var.set("词典已保存。现在可以生成预览。")
+            self._set_dictionary_status("词典已保存。现在可以生成预览。")
         except Exception as exc:
             self._show_error(exc)
 
@@ -920,7 +967,7 @@ class LocalizerWindow:
             self.controller.reload_dictionary()
             self._refresh_rules()
             self._refresh_controls()
-            self.status_var.set("词典已从磁盘重载。")
+            self._set_dictionary_status("词典已从磁盘重载。请重新生成预览后再应用。")
         except Exception as exc:
             self._show_error(exc)
 

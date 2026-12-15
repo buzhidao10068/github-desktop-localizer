@@ -11,21 +11,37 @@ import shutil
 import stat
 import subprocess
 import tempfile
+import zipfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from xml.etree import ElementTree
 
 
 APP_FILES = ("main.js", "renderer.js")
 MAX_DICTIONARY_BYTES = 5 * 1024 * 1024
 MAX_RULES = 50_000
+MAX_NUPKG_BYTES = 1024 * 1024 * 1024
+MAX_NUPKG_ENTRIES = 50_000
+MAX_NUPKG_EXPANDED_BYTES = 2 * 1024 * 1024 * 1024
+MAX_NUPKG_NUSPEC_BYTES = 1024 * 1024
+MAX_NUPKG_JS_BYTES = 128 * 1024 * 1024
 _BACKUP_ID_RE = re.compile(r"^[A-Za-z0-9T._-]{1,100}$")
 _SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 _ARTIFACT_MANIFEST = "manifest.json"
 _ARTIFACT_NOTICE = (
+    "Files come from the recorded user-selected local source; their official or pristine "
+    "provenance has not been independently verified."
+)
+_ARTIFACT_NOTICE_V1 = (
     "Files are copied from the selected local installation; their official or pristine "
     "provenance has not been independently verified."
+)
+_NUPKG_LAYOUTS = (
+    "lib/net45/resources/app",
+    "resources/app",
+    "app",
 )
 
 
@@ -64,6 +80,14 @@ class AppSnapshot:
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _bundle_hash(version: str, files: dict[str, bytes]) -> str:
+    return sha256(
+        (version + "\n" + "\n".join(f"{name}:{sha256(files[name])}" for name in APP_FILES)).encode(
+            "utf-8"
+        )
+    )
 
 
 def _require_sha256(value: str | None, label: str) -> str:
@@ -184,6 +208,23 @@ def _path_is_link(path: Path) -> bool:
     return bool(reparse_flag and getattr(info, "st_file_attributes", 0) & reparse_flag)
 
 
+def _is_macos_system_path_alias(path: Path) -> bool:
+    """Allow Apple's conventional /var and /tmp links only when their targets match."""
+    if platform.system() != "Darwin":
+        return False
+    expected_targets = {
+        Path("/var"): Path("/private/var"),
+        Path("/tmp"): Path("/private/tmp"),
+    }
+    expected_target = expected_targets.get(path)
+    if expected_target is None:
+        return False
+    try:
+        return path.resolve(strict=True) == expected_target
+    except (OSError, RuntimeError):
+        return False
+
+
 def _has_link_between(base: Path, candidate: Path) -> bool:
     """Check the supplied path and any appended components before resolving."""
     if _path_is_link(base):
@@ -230,9 +271,7 @@ def read_snapshot(app_value: str | Path) -> AppSnapshot:
         originals[name] = raw
         modes[name] = stat.S_IMODE(info.st_mode)
         hashes[name] = sha256(raw)
-    bundle_hash = sha256(
-        (version + "\n" + "\n".join(f"{name}:{hashes[name]}" for name in APP_FILES)).encode("utf-8")
-    )
+    bundle_hash = _bundle_hash(version, originals)
     return AppSnapshot(
         app_dir,
         _install_root(app_dir, version),
@@ -448,7 +487,7 @@ def _new_output_directory(value: str | Path, *, protected_dirs: tuple[Path, ...]
     current = Path(parent.anchor)
     for component in parent.parts[1:]:
         current = current / component
-        if _path_is_link(current):
+        if _path_is_link(current) and not _is_macos_system_path_alias(current):
             raise LocalizerError(f"Refusing an output path through a symbolic link or reparse point: {current}")
 
     try:
@@ -484,14 +523,18 @@ def _artifact_manifest(
     files: dict[str, bytes],
     *,
     dictionary_sha256: str | None = None,
+    source_kind: str = "selected-install",
+    source_name: str | None = None,
 ) -> dict[str, Any]:
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "artifact_type": artifact_type,
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "app": "GitHub Desktop",
         "app_version": app_version,
         "source_bundle_sha256": source_bundle_hash,
+        "source_kind": source_kind,
+        "source_name": source_name,
         "dictionary_sha256": dictionary_sha256,
         "files": {
             name: {"sha256": sha256(files[name]), "bytes": len(files[name])}
@@ -510,15 +553,20 @@ def _write_artifact(
     *,
     protected_dirs: tuple[Path, ...],
     dictionary_sha256: str | None = None,
+    source_kind: str = "selected-install",
+    source_name: str | None = None,
 ) -> dict[str, Any]:
-    directory = _new_output_directory(output_dir, protected_dirs=protected_dirs)
     manifest = _artifact_manifest(
         artifact_type,
         app_version,
         source_bundle_hash,
         files,
         dictionary_sha256=dictionary_sha256,
+        source_kind=source_kind,
+        source_name=source_name,
     )
+    _validate_artifact_manifest(manifest, expected_type=artifact_type)
+    directory = _new_output_directory(output_dir, protected_dirs=protected_dirs)
     try:
         for name in APP_FILES:
             _write_file_fully(directory / name, files[name])
@@ -537,22 +585,260 @@ def _write_artifact(
         "app": "GitHub Desktop",
         "version": app_version,
         "source_bundle_sha256": source_bundle_hash,
+        "source_kind": source_kind,
+        "source_name": source_name,
         "dictionary_sha256": dictionary_sha256,
         "files": manifest["files"],
         "manifest": str(directory / _ARTIFACT_MANIFEST),
     }
 
 
-def export_install_files(app_value: str | Path, output_dir: str | Path) -> dict[str, Any]:
-    """Copy the selected install's JavaScript files and record their observed hashes."""
+def _zip_member_parts(info: zipfile.ZipInfo) -> tuple[str, ...]:
+    """Validate a ZIP member path without extracting it and return case-folded parts."""
+    raw_name = getattr(info, "orig_filename", info.filename)
+    if (
+        not isinstance(raw_name, str)
+        or not raw_name
+        or "\\" in raw_name
+        or raw_name.startswith("/")
+        or ":" in raw_name
+        or any(ord(character) < 32 or ord(character) == 127 for character in raw_name)
+    ):
+        raise LocalizerError(f"Refusing an unsafe .nupkg member path: {info.filename!r}.")
+
+    is_directory = raw_name.endswith("/")
+    path_name = raw_name[:-1] if is_directory else raw_name
+    parts = path_name.split("/")
+    if any(not part or part in {".", ".."} or part.endswith((".", " ")) for part in parts):
+        raise LocalizerError(f"Refusing an unsafe .nupkg member path: {info.filename!r}.")
+
+    mode = info.external_attr >> 16
+    file_type = stat.S_IFMT(mode)
+    if stat.S_ISLNK(mode) or file_type not in (0, stat.S_IFREG, stat.S_IFDIR):
+        raise LocalizerError(f"Refusing a link or special file in .nupkg: {info.filename!r}.")
+    if is_directory != (file_type == stat.S_IFDIR) and file_type != 0:
+        raise LocalizerError(f"Refusing a mismatched file type in .nupkg: {info.filename!r}.")
+    if is_directory and info.file_size != 0:
+        raise LocalizerError(f"Refusing a directory with file content in .nupkg: {info.filename!r}.")
+    if info.file_size < 0 or info.compress_size < 0:
+        raise LocalizerError(f"Refusing an invalid member size in .nupkg: {info.filename!r}.")
+    return tuple(part.casefold() for part in parts)
+
+
+def _read_nupkg_member(
+    archive: zipfile.ZipFile,
+    info: zipfile.ZipInfo,
+    *,
+    maximum_bytes: int,
+    label: str,
+) -> bytes:
+    if info.file_size > maximum_bytes:
+        raise LocalizerError(f"The .nupkg {label} exceeds the {maximum_bytes}-byte limit.")
+    chunks: list[bytes] = []
+    total = 0
+    try:
+        with archive.open(info, "r") as stream:
+            while True:
+                chunk = stream.read(min(64 * 1024, maximum_bytes - total + 1))
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > maximum_bytes:
+                    raise LocalizerError(f"The .nupkg {label} exceeds the {maximum_bytes}-byte limit.")
+                chunks.append(chunk)
+    except LocalizerError:
+        raise
+    except Exception as exc:
+        raise LocalizerError(f"Could not safely read {label} from the .nupkg: {exc}") from exc
+    if total != info.file_size:
+        raise LocalizerError(f"The .nupkg {label} size does not match its ZIP directory record.")
+    return b"".join(chunks)
+
+
+def _xml_local_name(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1].casefold()
+
+
+def _read_nupkg(package_value: str | Path, *, expected_version: str) -> dict[str, bytes]:
+    """Read only the supported JavaScript members from a local NuGet package in memory."""
+    package_path = Path(package_value).expanduser()
+    if package_path.suffix.casefold() != ".nupkg":
+        raise LocalizerError(f"The selected package must have a .nupkg extension: {package_path}")
+    if _path_is_link(package_path):
+        raise LocalizerError(f"Refusing a symbolic-link .nupkg path: {package_path}")
+
+    try:
+        package_file = package_path.open("rb")
+    except OSError as exc:
+        raise LocalizerError(f"Cannot open local .nupkg {package_path}: {exc}") from exc
+
+    try:
+        with package_file:
+            file_info = os.fstat(package_file.fileno())
+            if not stat.S_ISREG(file_info.st_mode):
+                raise LocalizerError(f"The selected .nupkg must be a regular file: {package_path}")
+            if file_info.st_size > MAX_NUPKG_BYTES:
+                raise LocalizerError(f"The .nupkg exceeds the {MAX_NUPKG_BYTES}-byte file-size limit.")
+            try:
+                archive = zipfile.ZipFile(package_file, "r")
+            except Exception as exc:
+                raise LocalizerError(f"The selected .nupkg is not a readable ZIP package: {exc}") from exc
+
+            with archive:
+                members = archive.infolist()
+                if not members or len(members) > MAX_NUPKG_ENTRIES:
+                    raise LocalizerError(
+                        f"The .nupkg must contain between 1 and {MAX_NUPKG_ENTRIES} entries."
+                    )
+                expanded_total = 0
+                normalized_members: dict[tuple[str, ...], zipfile.ZipInfo] = {}
+                parts_by_info: dict[int, tuple[str, ...]] = {}
+                for info in members:
+                    if info.flag_bits & 0x1:
+                        raise LocalizerError(f"Encrypted .nupkg members are not supported: {info.filename!r}.")
+                    if info.compress_type not in {zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED}:
+                        raise LocalizerError("The .nupkg must use only ZIP Store or Deflate compression.")
+                    parts = _zip_member_parts(info)
+                    if parts in normalized_members:
+                        raise LocalizerError(f"Duplicate or ambiguous .nupkg member path: {info.filename!r}.")
+                    normalized_members[parts] = info
+                    parts_by_info[id(info)] = parts
+                    expanded_total += info.file_size
+                    if expanded_total > MAX_NUPKG_EXPANDED_BYTES:
+                        raise LocalizerError(
+                            f"The .nupkg declares more than {MAX_NUPKG_EXPANDED_BYTES} expanded bytes."
+                        )
+
+                nuspecs = [
+                    info
+                    for info in members
+                    if not info.is_dir() and parts_by_info[id(info)][-1].endswith(".nuspec")
+                ]
+                if len(nuspecs) != 1:
+                    raise LocalizerError("The .nupkg must contain exactly one .nuspec metadata file.")
+                nuspec_bytes = _read_nupkg_member(
+                    archive,
+                    nuspecs[0],
+                    maximum_bytes=MAX_NUPKG_NUSPEC_BYTES,
+                    label=".nuspec metadata",
+                )
+                try:
+                    nuspec_text = nuspec_bytes.decode("utf-8-sig")
+                except UnicodeDecodeError as exc:
+                    raise LocalizerError("The .nuspec metadata must use UTF-8 encoding.") from exc
+                if "\x00" in nuspec_text:
+                    raise LocalizerError("The .nuspec metadata must use UTF-8 encoding.")
+                declaration = re.match(r"<\?xml\s+[^?]*\?>", nuspec_text, flags=re.IGNORECASE)
+                if declaration is not None:
+                    encoding = re.search(
+                        r"\bencoding\s*=\s*(['\"])(.*?)\1",
+                        declaration.group(),
+                        flags=re.IGNORECASE,
+                    )
+                    if encoding is not None and encoding.group(2).casefold() not in {"utf-8", "utf8"}:
+                        raise LocalizerError("The .nuspec metadata must use UTF-8 encoding.")
+                if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", nuspec_text, flags=re.IGNORECASE):
+                    raise LocalizerError("DTD and entity declarations are not allowed in .nuspec metadata.")
+                try:
+                    root = ElementTree.fromstring(nuspec_text)
+                except ElementTree.ParseError as exc:
+                    raise LocalizerError(f"The .nupkg has invalid .nuspec XML: {exc}") from exc
+                if _xml_local_name(root.tag) != "package":
+                    raise LocalizerError("The .nupkg .nuspec root must be a package element.")
+                metadata_nodes = [child for child in root if _xml_local_name(child.tag) == "metadata"]
+                if len(metadata_nodes) != 1:
+                    raise LocalizerError("The .nupkg .nuspec must contain exactly one metadata element.")
+
+                def metadata_value(name: str) -> str:
+                    values = [
+                        child
+                        for child in metadata_nodes[0]
+                        if _xml_local_name(child.tag) == name
+                    ]
+                    if len(values) != 1 or not (values[0].text or "").strip():
+                        raise LocalizerError(f"The .nupkg .nuspec must contain one non-empty {name} value.")
+                    return (values[0].text or "").strip()
+
+                package_id = metadata_value("id")
+                package_version = metadata_value("version")
+                if package_id.casefold() != "githubdesktop":
+                    raise LocalizerError(
+                        f'The selected .nupkg package ID must be "GitHubDesktop", not {package_id!r}.'
+                    )
+                if package_version != expected_version:
+                    raise LocalizerError(
+                        f"The selected .nupkg is GitHub Desktop {package_version}, but the selected "
+                        f"installation is {expected_version}; versions must match exactly."
+                    )
+
+                allowed_members: dict[tuple[str, ...], tuple[str, str]] = {}
+                for layout in _NUPKG_LAYOUTS:
+                    for name in APP_FILES:
+                        member_path = tuple(part.casefold() for part in f"{layout}/{name}".split("/"))
+                        allowed_members[member_path] = (layout, name)
+                selected: dict[str, list[tuple[str, zipfile.ZipInfo]]] = {
+                    name: [] for name in APP_FILES
+                }
+                for parts, info in normalized_members.items():
+                    candidate = allowed_members.get(parts)
+                    if candidate is not None and not info.is_dir():
+                        layout, name = candidate
+                        selected[name].append((layout, info))
+                for name, candidates in selected.items():
+                    if len(candidates) != 1:
+                        raise LocalizerError(
+                            f"The .nupkg must contain exactly one supported {name} member; "
+                            f"found {len(candidates)}."
+                        )
+                layouts = {selected[name][0][0] for name in APP_FILES}
+                if len(layouts) != 1:
+                    raise LocalizerError("The .nupkg JavaScript members use mixed or ambiguous app layouts.")
+
+                files: dict[str, bytes] = {}
+                for name in APP_FILES:
+                    member = selected[name][0][1]
+                    raw = _read_nupkg_member(
+                        archive,
+                        member,
+                        maximum_bytes=MAX_NUPKG_JS_BYTES,
+                        label=name,
+                    )
+                    _decode_js(package_path / name, raw)
+                    files[name] = raw
+                return files
+    except LocalizerError:
+        raise
+    except OSError as exc:
+        raise LocalizerError(f"Cannot read local .nupkg {package_path}: {exc}") from exc
+
+
+def export_install_files(
+    app_value: str | Path,
+    output_dir: str | Path,
+    *,
+    package_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Export the selected install's files or matching JavaScript files from a local .nupkg."""
     snapshot = read_snapshot(app_value)
+    source_kind = "selected-install"
+    source_name = None
+    files = snapshot.originals
+    source_bundle_hash = snapshot.bundle_hash
+    if package_path is not None:
+        package = Path(package_path).expanduser()
+        files = _read_nupkg(package, expected_version=snapshot.version)
+        source_kind = "user-selected-local-nupkg"
+        source_name = package.name
+        source_bundle_hash = _bundle_hash(snapshot.version, files)
     return _write_artifact(
         output_dir,
         "source-export",
         snapshot.version,
-        snapshot.bundle_hash,
-        snapshot.originals,
+        source_bundle_hash,
+        files,
         protected_dirs=(snapshot.install_root,),
+        source_kind=source_kind,
+        source_name=source_name,
     )
 
 
@@ -592,7 +878,7 @@ def build_offline_bundle(
 
 
 def _validate_artifact_manifest(manifest: dict[str, Any], *, expected_type: str) -> None:
-    required_fields = {
+    common_fields = {
         "schema_version",
         "artifact_type",
         "created_utc",
@@ -603,15 +889,23 @@ def _validate_artifact_manifest(manifest: dict[str, Any], *, expected_type: str)
         "files",
         "notice",
     }
-    if set(manifest) != required_fields:
+    schema_version = manifest.get("schema_version")
+    if schema_version == 1:
+        expected_fields = common_fields
+    elif schema_version == 2:
+        expected_fields = common_fields | {"source_kind", "source_name"}
+    else:
+        expected_fields = set()
+    if set(manifest) != expected_fields:
         raise LocalizerError("Artifact manifest has missing or unsupported fields.")
-    if type(manifest["schema_version"]) is not int or manifest["schema_version"] != 1:
+    if type(schema_version) is not int or schema_version not in {1, 2}:
         raise LocalizerError("Artifact manifest has an unsupported schema version.")
     if manifest["artifact_type"] != expected_type:
         raise LocalizerError(f"Expected a {expected_type} artifact.")
     if manifest["app"] != "GitHub Desktop":
         raise LocalizerError('Artifact manifest app must be exactly "GitHub Desktop".')
-    if manifest["notice"] != _ARTIFACT_NOTICE:
+    expected_notice = _ARTIFACT_NOTICE_V1 if schema_version == 1 else _ARTIFACT_NOTICE
+    if manifest["notice"] != expected_notice:
         raise LocalizerError("Artifact manifest provenance notice is missing or unsupported.")
 
     created_utc = manifest["created_utc"]
@@ -630,6 +924,26 @@ def _validate_artifact_manifest(manifest: dict[str, Any], *, expected_type: str)
     source_bundle_hash = manifest["source_bundle_sha256"]
     if not isinstance(source_bundle_hash, str) or not _SHA256_RE.fullmatch(source_bundle_hash):
         raise LocalizerError("Artifact manifest source_bundle_sha256 must be a SHA-256 hex string.")
+    if schema_version == 2:
+        source_kind = manifest["source_kind"]
+        source_name = manifest["source_name"]
+        if not isinstance(source_kind, str) or source_kind not in {
+            "selected-install",
+            "user-selected-local-nupkg",
+        }:
+            raise LocalizerError("Artifact manifest source_kind is unsupported.")
+        if source_kind == "user-selected-local-nupkg":
+            if (
+                not isinstance(source_name, str)
+                or not source_name
+                or "/" in source_name
+                or "\\" in source_name
+                or ":" in source_name
+                or Path(source_name).suffix.casefold() != ".nupkg"
+            ):
+                raise LocalizerError("A local .nupkg artifact must record only its package filename.")
+        elif source_name is not None:
+            raise LocalizerError("An install-sourced artifact must not name a local package.")
     dictionary_hash = manifest["dictionary_sha256"]
     if dictionary_hash is not None and (
         not isinstance(dictionary_hash, str) or not _SHA256_RE.fullmatch(dictionary_hash)
@@ -680,9 +994,7 @@ def _read_source_export(directory_value: str | Path) -> tuple[Path, dict[str, An
         files[name] = raw
 
     version = manifest["app_version"]
-    bundle_hash = sha256(
-        (version + "\n" + "\n".join(f"{name}:{sha256(files[name])}" for name in APP_FILES)).encode("utf-8")
-    )
+    bundle_hash = _bundle_hash(version, files)
     if bundle_hash != manifest["source_bundle_sha256"].casefold():
         raise LocalizerError("Source export bundle hash does not match its file records.")
     return directory, manifest, files
@@ -704,6 +1016,8 @@ def restore_offline_export(
         manifest["source_bundle_sha256"],
         files,
         protected_dirs=(source_dir, snapshot.install_root),
+        source_kind=manifest.get("source_kind", "selected-install"),
+        source_name=manifest.get("source_name"),
     )
 
 

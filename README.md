@@ -128,6 +128,11 @@ $RestoreFiles = ".\build\github-desktop-restore-3.7.1"
 # 导出所选安装里的两个 JavaScript 文件和来源清单
 & $Gdt export --app $App --output $Export
 
+# 也可以显式选择本地 .nupkg；只导出其中匹配版本的两个 JavaScript 文件
+$Package = ".\downloads\GitHubDesktop-3.7.1-full.nupkg"
+$PackageExport = ".\exports\github-desktop-3.7.1-package"
+& $Gdt export --app $App --package $Package --output $PackageExport
+
 # 用精确版本词典生成离线本地化覆盖文件
 $Preview = & $Gdt preview --app $App --dictionary $Dictionary --json | ConvertFrom-Json
 & $Gdt offline-build `
@@ -142,6 +147,8 @@ $Preview = & $Gdt preview --app $App --dictionary $Dictionary --json | ConvertFr
 ```
 
 `offline-restore` 的 `--app` 用于保护所选安装树，恢复文件仍从 `--source-export` 指定的导出中读取。导出、构建和恢复文件包的来源清单用于核对对应导出内容；它不能证明安装来源、官方身份或整个应用包的完整性。应用版本变化后，必须由用户主动重新预览并在核对结果后运行 `apply`；工具不创建计划任务，也不会在后台静默重新应用修改。
+
+`export --package` 不会自动查找或下载包，只读取用户明确选择的本地 `.nupkg`。它核对包内 `.nuspec` 的 `GitHubDesktop` ID 和版本与所选安装完全一致，并仅读取受支持布局中的 `main.js`、`renderer.js`；读取过程不把包解压到磁盘。来源清单记录用户选择的包文件名和导出文件摘要。它不验证包签名、官方身份或文件是否未被修改，版本相同也不代表包值得信任。
 
 ## 词典与验证
 

@@ -93,6 +93,40 @@ class ApplyOutputTests(unittest.TestCase):
                     operation.assert_called_once_with("exported", "restored", app_value="install")
                 self.assertIn(result["output_dir"], output.getvalue())
 
+    def test_export_accepts_and_reports_a_user_selected_local_package(self) -> None:
+        args = cli.build_parser().parse_args(
+            [
+                "export",
+                "--app",
+                "install",
+                "--package",
+                "downloads/GitHubDesktop-3.7.1-full.nupkg",
+                "--output",
+                "exported",
+            ]
+        )
+        result = {
+            "version": "3.7.1",
+            "output_dir": "exported",
+            "source_bundle_sha256": "a" * 64,
+            "source_kind": "user-selected-local-nupkg",
+            "source_name": "GitHubDesktop-3.7.1-full.nupkg",
+            "manifest": "exported/manifest.json",
+        }
+        output = io.StringIO()
+
+        with mock.patch("gdt_localizer.cli.export_install_files", return_value=result) as operation:
+            with redirect_stdout(output):
+                self.assertEqual(cli.run(args), 0)
+
+        operation.assert_called_once_with(
+            "install",
+            "exported",
+            package_path="downloads/GitHubDesktop-3.7.1-full.nupkg",
+        )
+        self.assertIn("Local package: GitHubDesktop-3.7.1-full.nupkg", output.getvalue())
+        self.assertIn("does not verify official or pristine provenance", output.getvalue())
+
     def test_import_legacy_parses_options_and_dispatches_exact_arguments(self) -> None:
         args = cli.build_parser().parse_args(
             [

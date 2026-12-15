@@ -223,8 +223,12 @@ def _smoke_install(wheel: Path, root: Path) -> None:
         )
         if not cli.is_file():
             _fail(f"installed console command was not created: {cli}")
-        for arguments in (["--help"], ["import-legacy", "--help"]):
-            subprocess.run([str(cli), *arguments], cwd=temp_root, check=True, capture_output=True, text=True)
+        for arguments in (["--help"], ["import-legacy", "--help"], ["export", "--help"]):
+            result = subprocess.run(
+                [str(cli), *arguments], cwd=temp_root, check=True, capture_output=True, text=True
+            )
+            if arguments[0] == "export" and "--package" not in result.stdout:
+                _fail("installed export command is missing the --package option")
 
         import_code = (
             "import pathlib, gdt_localizer; "

@@ -91,6 +91,69 @@ class LocalizerControllerTests(unittest.TestCase):
         self.assertIsNone(self.controller.preview_result)
         self.assertFalse(self.controller.can_apply)
 
+    def test_app_upgrade_requires_matching_dictionary_and_fresh_preview(self) -> None:
+        self.controller.preview()
+        self.assertTrue(self.controller.can_apply)
+        request = self.controller.begin_preview()
+        stale_result = core.preview(request.app_dir, request.dictionary_path)
+        package_path = self.install_root / "resources" / "app" / "package.json"
+        package_path.write_text(json.dumps({"name": "desktop", "version": "3.8.0"}), encoding="utf-8")
+
+        self.controller.select_install(self.install_root, load_default=False)
+
+        self.assertFalse(self.controller.dictionary_matches_install)
+        self.assertFalse(self.controller.can_preview)
+        self.assertFalse(self.controller.can_apply)
+        self.assertIsNone(self.controller.preview_result)
+        self.assertFalse(self.controller.complete_preview(request, result=stale_result))
+        with self.assertRaisesRegex(core.LocalizerError, "selected installation is 3.8.0"):
+            self.controller.begin_preview()
+
+        matching_data = dictionary_data()
+        matching_data["source_version"] = "3.8.0"
+        matching_data["source_bundle_sha256"] = self.controller.app_bundle_sha256
+        self.write_dictionary(matching_data)
+        self.controller.open_dictionary(self.dictionary_path)
+
+        self.assertTrue(self.controller.can_preview)
+        self.assertFalse(self.controller.can_apply)
+        self.controller.preview()
+        self.assertTrue(self.controller.can_apply)
+
+    def test_changed_bundle_rejects_pinned_dictionary_until_replaced_and_previewed(self) -> None:
+        pinned_data = dictionary_data()
+        pinned_data["source_bundle_sha256"] = self.controller.app_bundle_sha256
+        self.write_dictionary(pinned_data)
+        self.controller.reload_dictionary()
+        self.controller.preview()
+        self.assertTrue(self.controller.can_apply)
+        request = self.controller.begin_preview()
+        stale_result = core.preview(request.app_dir, request.dictionary_path)
+        main_path = self.install_root / "resources" / "app" / "main.js"
+        main_path.write_text("const title = 'Open repository';\n// revised bundle\n", encoding="utf-8")
+
+        self.controller.select_install(self.install_root, load_default=False)
+
+        self.assertEqual(self.controller.app_version, "3.7.1")
+        self.assertFalse(self.controller.dictionary_matches_install)
+        self.assertFalse(self.controller.can_preview)
+        self.assertFalse(self.controller.can_apply)
+        self.assertIsNone(self.controller.preview_result)
+        self.assertFalse(self.controller.complete_preview(request, result=stale_result))
+        with self.assertRaisesRegex(core.LocalizerError, "different GitHub Desktop app bundle"):
+            self.controller.begin_preview()
+
+        assert self.controller.app_bundle_sha256 is not None
+        pinned_data["source_bundle_sha256"] = self.controller.app_bundle_sha256.upper()
+        self.write_dictionary(pinned_data)
+        self.controller.open_dictionary(self.dictionary_path)
+
+        self.assertTrue(self.controller.dictionary_matches_install)
+        self.assertTrue(self.controller.can_preview)
+        self.assertFalse(self.controller.can_apply)
+        self.controller.preview()
+        self.assertTrue(self.controller.can_apply)
+
     def test_rule_edit_and_save_preserves_unrecognized_metadata(self) -> None:
         data = dictionary_data()
         data["source_bundle_sha256"] = "a" * 64
@@ -202,6 +265,8 @@ class _FakeDictionary:
 class _FakeController:
     def __init__(self, dictionary: _FakeDictionary | None = None) -> None:
         self.dictionary = dictionary
+        self.app_version = "3.7.1"
+        self.dictionary_matches_install = True
         self.can_preview = True
         self.can_apply = True
 
@@ -233,6 +298,31 @@ class LocalizerWindowTests(unittest.TestCase):
         window._busy_widgets = []
         window._refresh_controls = lambda: None
         return window
+
+    def test_mismatched_dictionary_status_explains_how_to_continue(self) -> None:
+        window = self.make_window(_FakeDictionary(dirty=False))
+        window.controller.dictionary_matches_install = False
+        window.controller.app_version = "3.8.0"
+
+        window._set_dictionary_status("Ready to preview")
+
+        self.assertIn("GitHub Desktop 3.8.0", window.status_var.value)
+        self.assertIn("打开、导入或新建", window.status_var.value)
+        self.assertIn("再生成预览", window.status_var.value)
+
+    def test_install_detection_preserves_dictionary_mismatch_guidance(self) -> None:
+        window = self.make_window(_FakeDictionary(dirty=False))
+        window._install_by_display = {}
+        window.install_combo = mock.Mock()
+        window.install_var = _FakeStatus()
+        guidance = "请打开、导入或新建适用于该安装的词典，再生成预览。"
+        window._select_install_path = lambda _path: window.status_var.set(guidance)
+        future: Future[object] = Future()
+        future.set_result([{"version": "3.8.0", "path": "C:/Apps/GitHubDesktop"}])
+
+        window._detected(future)
+
+        self.assertEqual(window.status_var.value, guidance)
 
     def test_close_confirms_discard_of_dirty_dictionary(self) -> None:
         window = self.make_window(_FakeDictionary(dirty=True))
