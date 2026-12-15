@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "github-desktop-localizer"
-version = "0.1.0"
-description = "Preview, apply, and restore version-pinned text dictionaries for GitHub Desktop"
+version = "0.2.0"
+description = "Preview, apply, export, and restore version-pinned GitHub Desktop localization files"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }

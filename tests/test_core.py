@@ -102,6 +102,89 @@ class LocalizerTests(unittest.TestCase):
         self.assertTrue(all(item["matches_expected"] for item in result["rules"]))
         self.assertEqual(result["files"]["main.js"]["original_sha256"], core.sha256(before["main.js"]))
 
+    def test_export_and_offline_restore_verify_and_preserve_selected_install_files(self) -> None:
+        before = {name: (self.app / name).read_bytes() for name in core.APP_FILES}
+        exported = self.root / "source-export"
+
+        result = core.export_install_files(self.app, exported)
+
+        self.assertEqual(result["status"], "source-export")
+        manifest = json.loads((exported / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["artifact_type"], "source-export")
+        self.assertEqual(manifest["app_version"], "99.1.0")
+        self.assertIn("provenance has not been independently verified", manifest["notice"])
+        self.assertEqual({name: (exported / name).read_bytes() for name in core.APP_FILES}, before)
+
+        restored = self.root / "offline-restore"
+        restore_result = core.restore_offline_export(exported, restored, app_value=self.app)
+
+        self.assertEqual(restore_result["status"], "offline-restore")
+        self.assertEqual(
+            {name: (restored / name).read_bytes() for name in core.APP_FILES}, before
+        )
+        restore_manifest = json.loads((restored / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(restore_manifest["artifact_type"], "offline-restore")
+        self.assertEqual(restore_manifest["source_bundle_sha256"], manifest["source_bundle_sha256"])
+        self.assertEqual({name: (self.app / name).read_bytes() for name in core.APP_FILES}, before)
+
+        (exported / "main.js").write_bytes(b"tampered\n")
+        with self.assertRaisesRegex(core.LocalizerError, "hash or size verification failed"):
+            core.restore_offline_export(
+                exported, self.root / "rejected-restore", app_value=self.app
+            )
+        self.assertFalse((self.root / "rejected-restore").exists())
+
+    def test_offline_build_checks_preview_digests_and_never_changes_install(self) -> None:
+        before = {name: (self.app / name).read_bytes() for name in core.APP_FILES}
+        preview = core.preview(self.app, self.dictionary)
+        output = self.root / "offline-build"
+
+        result = core.build_offline_bundle(
+            self.app,
+            self.dictionary,
+            output,
+            expected_bundle_hash=preview["bundle_sha256"],
+            expected_dictionary_sha256=preview["dictionary_sha256"],
+        )
+
+        self.assertEqual(result["status"], "offline-build")
+        self.assertNotEqual((output / "main.js").read_bytes(), before["main.js"])
+        self.assertNotEqual((output / "renderer.js").read_bytes(), before["renderer.js"])
+        self.assertEqual({name: (self.app / name).read_bytes() for name in core.APP_FILES}, before)
+        manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["dictionary_sha256"], preview["dictionary_sha256"])
+        self.assertEqual(manifest["source_bundle_sha256"], preview["bundle_sha256"])
+        self.assertEqual(
+            manifest["files"]["main.js"]["sha256"],
+            core.sha256((output / "main.js").read_bytes()),
+        )
+
+        changed_output = self.root / "stale-build"
+        with self.assertRaisesRegex(core.LocalizerError, "changed since preview"):
+            core.build_offline_bundle(
+                self.app,
+                self.dictionary,
+                changed_output,
+                expected_bundle_hash="0" * 64,
+                expected_dictionary_sha256=preview["dictionary_sha256"],
+            )
+        self.assertFalse(changed_output.exists())
+
+    def test_artifact_commands_refuse_reused_or_install_nested_output_paths(self) -> None:
+        existing = self.root / "already-exists"
+        existing.mkdir()
+        with self.assertRaisesRegex(core.LocalizerError, "reuse an existing output path"):
+            core.export_install_files(self.app, existing)
+        with self.assertRaisesRegex(core.LocalizerError, "inside a protected directory"):
+            core.export_install_files(self.app, self.app.parent.parent / "localizer-export")
+
+        exported = self.root / "source-export-for-path-test"
+        core.export_install_files(self.app, exported)
+        restore_output = self.app.parent.parent / "restore-output"
+        with self.assertRaisesRegex(core.LocalizerError, "inside a protected directory"):
+            core.restore_offline_export(exported, restore_output, app_value=self.app)
+        self.assertFalse(restore_output.exists())
+
     def test_replacements_use_original_ranges_without_cascading(self) -> None:
         (self.app / "main.js").write_bytes(b"abc,xyc\n")
         data = json.loads(self.dictionary.read_text(encoding="utf-8"))

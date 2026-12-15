@@ -51,6 +51,32 @@
 
 `bundle_sha256` 是版本号与 `main.js`、`renderer.js` 哈希的组合值；它不覆盖 GitHub Desktop 安装包中的其他文件，不证明安装包来自官方，也不由词典解析器校验。运行 `apply` 时，必须把本次 `preview --json` 输出的 `bundle_sha256` 和 `dictionary_sha256` 分别通过 `--confirm-bundle-hash` 与 `--confirm-dictionary-sha256` 传入。这样，若目标文件或词典在预览后变化，工具会拒绝继续写入。
 
+## 离线构建与恢复文件
+
+离线文件命令使用同一套版本锁定词典和文本匹配规则。先对目标安装运行 `preview --json`，核实版本、文件摘要、所有规则的实际命中数和 diff，再将词典用于 `offline-build`。它把本地化后的 `main.js`、`renderer.js` 和来源清单写到用户指定的新目录，不改写该安装。
+
+`export` 将所选安装当前可读取的 `main.js`、`renderer.js` 和来源清单写到一个新目录。`offline-restore` 读取这样的导出目录，校验导出文件与来源清单相符后，将其中的文件写入另一个新目录，作为恢复覆盖文件。该校验只证明导出内容与清单记录一致，不证明原始安装是官方版本或文件来自官方发行包。导出目录和两个输出目录都应保留为独立目录；`export`、`offline-build` 与 `offline-restore` 均拒绝已存在的输出目录，不会覆盖或复用它。
+
+示例：
+
+```powershell
+$Export = ".\exports\github-desktop-3.7.1"
+$Offline = ".\build\github-desktop-zh-CN-3.7.1"
+$RestoreFiles = ".\build\github-desktop-restore-3.7.1"
+
+& $Gdt export --app $App --output $Export
+$Preview = & $Gdt preview --app $App --dictionary $Dictionary --json | ConvertFrom-Json
+& $Gdt offline-build `
+  --app $App `
+  --output $Offline `
+  --dictionary $Dictionary `
+  --confirm-bundle-hash $Preview.bundle_sha256 `
+  --confirm-dictionary-sha256 $Preview.dictionary_sha256
+& $Gdt offline-restore --app $App --source-export $Export --output $RestoreFiles
+```
+
+`offline-restore` 的 `--app` 用于保护所选安装树；恢复文件仍从 `--source-export` 读取。以上命令只生成工作文件，不自动安装或应用覆盖文件。版本变化后，用户须重新审阅预览结果，再明确运行 `apply`；工具没有后台计划任务或静默重应用功能。
+
 ## 贡献要求
 
 - 只贡献作者有权提交的译文和最少量的必要源字符串。提交者须声明源文本的取得方式、译文作者以及明确的数据许可；MIT 代码许可不会自动覆盖词典。

@@ -22,6 +22,11 @@ MAX_DICTIONARY_BYTES = 5 * 1024 * 1024
 MAX_RULES = 50_000
 _BACKUP_ID_RE = re.compile(r"^[A-Za-z0-9T._-]{1,100}$")
 _SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+_ARTIFACT_MANIFEST = "manifest.json"
+_ARTIFACT_NOTICE = (
+    "Files are copied from the selected local installation; their official or pristine "
+    "provenance has not been independently verified."
+)
 
 
 class LocalizerError(Exception):
@@ -49,6 +54,7 @@ class Dictionary:
 @dataclass(frozen=True)
 class AppSnapshot:
     app_dir: Path
+    install_root: Path
     version: str
     originals: dict[str, bytes]
     modes: dict[str, int]
@@ -151,6 +157,20 @@ def normalize_app_dir(value: str | Path) -> Path:
     return app_dir
 
 
+def _install_root(app_dir: Path, version: str) -> Path:
+    """Return the containing application tree for artifact output protection."""
+    resources_dir = app_dir.parent
+    contents_dir = resources_dir.parent
+    if (
+        contents_dir.name.casefold() == "contents"
+        and contents_dir.parent.suffix.casefold() == ".app"
+    ):
+        return contents_dir.parent.resolve(strict=True)
+    if contents_dir.name.casefold() == f"app-{version}".casefold():
+        return contents_dir.parent.resolve(strict=True)
+    return contents_dir.resolve(strict=True)
+
+
 def _path_is_link(path: Path) -> bool:
     try:
         info = path.lstat()
@@ -213,7 +233,15 @@ def read_snapshot(app_value: str | Path) -> AppSnapshot:
     bundle_hash = sha256(
         (version + "\n" + "\n".join(f"{name}:{hashes[name]}" for name in APP_FILES)).encode("utf-8")
     )
-    return AppSnapshot(app_dir, version, originals, modes, hashes, bundle_hash)
+    return AppSnapshot(
+        app_dir,
+        _install_root(app_dir, version),
+        version,
+        originals,
+        modes,
+        hashes,
+        bundle_hash,
+    )
 
 
 def load_dictionary(path: str | Path) -> Dictionary:
@@ -404,6 +432,279 @@ def preview(app_value: str | Path, dictionary_path: str | Path) -> dict[str, Any
         "rules": rules,
         "warnings": warnings,
     }
+
+
+def _new_output_directory(value: str | Path, *, protected_dirs: tuple[Path, ...]) -> Path:
+    """Create a fresh artifact directory outside protected trees and existing paths."""
+    destination = Path(value).expanduser()
+    if not destination.is_absolute():
+        destination = Path.cwd() / destination
+    if ".." in destination.parts or destination.name in {"", ".", ".."}:
+        raise LocalizerError("Output must name a new directory without parent-traversal components.")
+
+    parent = destination.parent
+    if not parent.exists() or not parent.is_dir():
+        raise LocalizerError(f"Output parent directory must already exist: {parent}")
+    current = Path(parent.anchor)
+    for component in parent.parts[1:]:
+        current = current / component
+        if _path_is_link(current):
+            raise LocalizerError(f"Refusing an output path through a symbolic link or reparse point: {current}")
+
+    try:
+        canonical_parent = parent.resolve(strict=True)
+        canonical_protected_dirs = tuple(path.resolve(strict=True) for path in protected_dirs)
+    except (OSError, RuntimeError) as exc:
+        raise LocalizerError(f"Could not validate output path {destination}: {exc}") from exc
+    canonical_destination = canonical_parent / destination.name
+    for canonical_protected in canonical_protected_dirs:
+        try:
+            canonical_destination.relative_to(canonical_protected)
+        except ValueError:
+            continue
+        raise LocalizerError(
+            f"Output directory {canonical_destination} is inside a protected directory."
+        )
+
+    if _path_is_link(destination) or destination.exists():
+        raise LocalizerError(f"Refusing to reuse an existing output path: {destination}")
+    try:
+        canonical_destination.mkdir(exist_ok=False)
+    except FileExistsError as exc:
+        raise LocalizerError(f"Refusing to reuse an existing output path: {canonical_destination}") from exc
+    except OSError as exc:
+        raise LocalizerError(f"Could not create output directory {canonical_destination}: {exc}") from exc
+    return canonical_destination
+
+
+def _artifact_manifest(
+    artifact_type: str,
+    app_version: str,
+    source_bundle_hash: str,
+    files: dict[str, bytes],
+    *,
+    dictionary_sha256: str | None = None,
+) -> dict[str, Any]:
+    return {
+        "schema_version": 1,
+        "artifact_type": artifact_type,
+        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "app": "GitHub Desktop",
+        "app_version": app_version,
+        "source_bundle_sha256": source_bundle_hash,
+        "dictionary_sha256": dictionary_sha256,
+        "files": {
+            name: {"sha256": sha256(files[name]), "bytes": len(files[name])}
+            for name in APP_FILES
+        },
+        "notice": _ARTIFACT_NOTICE,
+    }
+
+
+def _write_artifact(
+    output_dir: str | Path,
+    artifact_type: str,
+    app_version: str,
+    source_bundle_hash: str,
+    files: dict[str, bytes],
+    *,
+    protected_dirs: tuple[Path, ...],
+    dictionary_sha256: str | None = None,
+) -> dict[str, Any]:
+    directory = _new_output_directory(output_dir, protected_dirs=protected_dirs)
+    manifest = _artifact_manifest(
+        artifact_type,
+        app_version,
+        source_bundle_hash,
+        files,
+        dictionary_sha256=dictionary_sha256,
+    )
+    try:
+        for name in APP_FILES:
+            _write_file_fully(directory / name, files[name])
+        _write_file_fully(
+            directory / _ARTIFACT_MANIFEST,
+            json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8"),
+        )
+    except OSError as exc:
+        raise LocalizerError(
+            f"Could not finish {artifact_type} output in {directory}: {exc}. "
+            "The directory may be incomplete and is not a valid artifact without its manifest."
+        ) from exc
+    return {
+        "status": artifact_type,
+        "output_dir": str(directory),
+        "app": "GitHub Desktop",
+        "version": app_version,
+        "source_bundle_sha256": source_bundle_hash,
+        "dictionary_sha256": dictionary_sha256,
+        "files": manifest["files"],
+        "manifest": str(directory / _ARTIFACT_MANIFEST),
+    }
+
+
+def export_install_files(app_value: str | Path, output_dir: str | Path) -> dict[str, Any]:
+    """Copy the selected install's JavaScript files and record their observed hashes."""
+    snapshot = read_snapshot(app_value)
+    return _write_artifact(
+        output_dir,
+        "source-export",
+        snapshot.version,
+        snapshot.bundle_hash,
+        snapshot.originals,
+        protected_dirs=(snapshot.install_root,),
+    )
+
+
+def build_offline_bundle(
+    app_value: str | Path,
+    dictionary_path: str | Path,
+    output_dir: str | Path,
+    *,
+    expected_bundle_hash: str | None,
+    expected_dictionary_sha256: str | None,
+) -> dict[str, Any]:
+    """Build localized JavaScript in a new directory without touching the install."""
+    expected_bundle_hash = _require_sha256(expected_bundle_hash, "expected_bundle_hash")
+    expected_dictionary_sha256 = _require_sha256(
+        expected_dictionary_sha256, "expected_dictionary_sha256"
+    )
+    snapshot = read_snapshot(app_value)
+    dictionary = load_dictionary(dictionary_path)
+    outputs, rule_results, _warnings = _apply_rules(snapshot, dictionary)
+    if expected_bundle_hash != snapshot.bundle_hash:
+        raise LocalizerError("The app bundle changed since preview. Run preview again before building.")
+    if expected_dictionary_sha256 != dictionary.dictionary_sha256:
+        raise LocalizerError("The dictionary changed since preview. Run preview again before building.")
+    if any(not result["matches_expected"] for result in rule_results):
+        raise LocalizerError("At least one dictionary rule has an unexpected match count. No bundle was created.")
+    if not any(outputs[name] != snapshot.originals[name] for name in APP_FILES):
+        raise LocalizerError("The dictionary produced no changes. No bundle was created.")
+    return _write_artifact(
+        output_dir,
+        "offline-build",
+        snapshot.version,
+        snapshot.bundle_hash,
+        outputs,
+        protected_dirs=(snapshot.install_root,),
+        dictionary_sha256=dictionary.dictionary_sha256,
+    )
+
+
+def _validate_artifact_manifest(manifest: dict[str, Any], *, expected_type: str) -> None:
+    required_fields = {
+        "schema_version",
+        "artifact_type",
+        "created_utc",
+        "app",
+        "app_version",
+        "source_bundle_sha256",
+        "dictionary_sha256",
+        "files",
+        "notice",
+    }
+    if set(manifest) != required_fields:
+        raise LocalizerError("Artifact manifest has missing or unsupported fields.")
+    if type(manifest["schema_version"]) is not int or manifest["schema_version"] != 1:
+        raise LocalizerError("Artifact manifest has an unsupported schema version.")
+    if manifest["artifact_type"] != expected_type:
+        raise LocalizerError(f"Expected a {expected_type} artifact.")
+    if manifest["app"] != "GitHub Desktop":
+        raise LocalizerError('Artifact manifest app must be exactly "GitHub Desktop".')
+    if manifest["notice"] != _ARTIFACT_NOTICE:
+        raise LocalizerError("Artifact manifest provenance notice is missing or unsupported.")
+
+    created_utc = manifest["created_utc"]
+    if not isinstance(created_utc, str):
+        raise LocalizerError("Artifact manifest created_utc must be a timezone-aware ISO timestamp.")
+    try:
+        created = datetime.fromisoformat(created_utc)
+    except ValueError as exc:
+        raise LocalizerError("Artifact manifest created_utc must be a timezone-aware ISO timestamp.") from exc
+    if created.tzinfo is None or created.utcoffset() is None:
+        raise LocalizerError("Artifact manifest created_utc must be a timezone-aware ISO timestamp.")
+
+    app_version = manifest["app_version"]
+    if not isinstance(app_version, str) or not app_version.strip() or app_version != app_version.strip():
+        raise LocalizerError("Artifact manifest app_version must be a non-empty version string.")
+    source_bundle_hash = manifest["source_bundle_sha256"]
+    if not isinstance(source_bundle_hash, str) or not _SHA256_RE.fullmatch(source_bundle_hash):
+        raise LocalizerError("Artifact manifest source_bundle_sha256 must be a SHA-256 hex string.")
+    dictionary_hash = manifest["dictionary_sha256"]
+    if dictionary_hash is not None and (
+        not isinstance(dictionary_hash, str) or not _SHA256_RE.fullmatch(dictionary_hash)
+    ):
+        raise LocalizerError("Artifact manifest dictionary_sha256 must be null or a SHA-256 hex string.")
+
+    files_data = manifest["files"]
+    if not isinstance(files_data, dict) or set(files_data) != set(APP_FILES):
+        raise LocalizerError("Artifact manifest must contain exactly the supported JavaScript files.")
+    for name in APP_FILES:
+        metadata = files_data[name]
+        if not isinstance(metadata, dict) or set(metadata) != {"sha256", "bytes"}:
+            raise LocalizerError(f"Artifact manifest record for {name} has missing or unsupported fields.")
+        if not isinstance(metadata["sha256"], str) or not _SHA256_RE.fullmatch(metadata["sha256"]):
+            raise LocalizerError(f"Artifact manifest {name}.sha256 must be a SHA-256 hex string.")
+        if type(metadata["bytes"]) is not int or metadata["bytes"] < 0:
+            raise LocalizerError(f"Artifact manifest {name}.bytes must be a non-negative integer.")
+    if expected_type == "source-export" and dictionary_hash is not None:
+        raise LocalizerError("A source-export artifact must not name a localization dictionary.")
+
+
+def _read_source_export(directory_value: str | Path) -> tuple[Path, dict[str, Any], dict[str, bytes]]:
+    directory = Path(directory_value).expanduser()
+    manifest_path = directory / _ARTIFACT_MANIFEST
+    if _path_is_link(directory) or not directory.is_dir():
+        raise LocalizerError(f"Source export must be a regular directory: {directory}")
+    if _path_is_link(manifest_path) or not manifest_path.is_file():
+        raise LocalizerError(f"Source export manifest not found: {manifest_path}")
+    manifest = _read_json(manifest_path)
+    _validate_artifact_manifest(manifest, expected_type="source-export")
+
+    files: dict[str, bytes] = {}
+    for name in APP_FILES:
+        path = directory / name
+        if _path_is_link(path) or not path.is_file():
+            raise LocalizerError(f"Source export is missing a regular {name} file.")
+        try:
+            info = path.lstat()
+            if not stat.S_ISREG(info.st_mode):
+                raise LocalizerError(f"Source export is missing a regular {name} file.")
+            raw = path.read_bytes()
+        except OSError as exc:
+            raise LocalizerError(f"Cannot read source export file {path}: {exc}") from exc
+        metadata = manifest["files"][name]
+        if len(raw) != metadata["bytes"] or sha256(raw) != metadata["sha256"].casefold():
+            raise LocalizerError(f"Source export hash or size verification failed for {name}.")
+        _decode_js(path, raw)
+        files[name] = raw
+
+    version = manifest["app_version"]
+    bundle_hash = sha256(
+        (version + "\n" + "\n".join(f"{name}:{sha256(files[name])}" for name in APP_FILES)).encode("utf-8")
+    )
+    if bundle_hash != manifest["source_bundle_sha256"].casefold():
+        raise LocalizerError("Source export bundle hash does not match its file records.")
+    return directory, manifest, files
+
+
+def restore_offline_export(
+    source_export_dir: str | Path,
+    output_dir: str | Path,
+    *,
+    app_value: str | Path,
+) -> dict[str, Any]:
+    """Create a restoration bundle from a verified export; the app install is never changed."""
+    source_dir, manifest, files = _read_source_export(source_export_dir)
+    snapshot = read_snapshot(app_value)
+    return _write_artifact(
+        output_dir,
+        "offline-restore",
+        manifest["app_version"],
+        manifest["source_bundle_sha256"],
+        files,
+        protected_dirs=(source_dir, snapshot.install_root),
+    )
 
 
 def _user_data_dir() -> Path:
