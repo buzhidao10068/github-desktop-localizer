@@ -1,33 +1,27 @@
 # GitHub Desktop Localizer
 
-这款非官方工具可为已安装的 GitHub Desktop 应用中文词典，修改前会自动备份原文件。
+这款非官方工具使用中文翻译词典，对已安装的 GitHub Desktop 中部分界面文本做受控本地化，修改前会自动备份原文件。词典是 Localizer 使用的 JSON 规则文件，不是 GitHub Desktop 原生语言文件。
 
-[工具 v0.4.0](https://github.com/buzhidao10068/github-desktop-localizer/releases/tag/v0.4.0) 的源码 ZIP、sdist 和 wheel 均附带 **GitHub Desktop 4.0.0（Windows x64）简体中文试用词典**。仅覆盖部分菜单和界面，已在官方构建上离线验证，仍需人工检查界面和译文语境。详见[覆盖范围与来源](dictionaries/zh-CN/github-desktop-4.0.0.provenance.md)。
+[工具 v0.5.0](https://github.com/buzhidao10068/github-desktop-localizer/releases/tag/v0.5.0) 附带 Windows x64 双击 GUI EXE，以及未经修改的 **GitHub Desktop 4.0.0（Windows x64）简体中文试用词典**。词典仅覆盖部分菜单和界面，已在官方构建上离线验证，仍需人工检查界面和译文语境。详见[覆盖范围与来源](dictionaries/zh-CN/github-desktop-4.0.0.provenance.md)。
 
-## 下载和启动（Windows）
+## 下载和启动（Windows x64）
 
-请先安装带 Tkinter 的 [Python 3.10 或更高版本](https://www.python.org/downloads/)。无需安装其他 Python 依赖。
-
-1. 下载 [v0.4.0 源码 ZIP（含词典）](https://github.com/buzhidao10068/github-desktop-localizer/archive/refs/tags/v0.4.0.zip)，右键选择“全部解压”。
-2. 打开同时含有 `README.md` 和 `gdt_localizer` 的文件夹，在地址栏输入 `powershell` 并回车。
-3. 运行以下命令启动助手。
-
-   ```powershell
-   py -3 -m gdt_localizer.gui
-   ```
+1. 从 [最新 Release](https://github.com/buzhidao10068/github-desktop-localizer/releases/latest) 下载 `GitHubDesktopLocalizer.exe` 和 `github-desktop-4.0.0.json`，并按 `SHA256SUMS` 核对摘要。
+2. 将 JSON 原样放在 EXE 旁的 `dictionaries/zh-CN/` 目录中：`dictionaries/zh-CN/github-desktop-4.0.0.json`。目录不存在时请新建。
+3. 双击 EXE。程序会先提醒退出 GitHub Desktop；如果未自动找到词典，可在“词典文件”旁点“打开…”选择 JSON。
 
 ## 预览和应用
 
 1. 完全退出 GitHub Desktop，在助手的“检测到的版本”中选 **4.0.0**。若未列出，点“选择目录…”选择安装目录，例如 `%LOCALAPPDATA%\GitHubDesktop\app-4.0.0`。
-2. 确认“词典文件”已自动载入 `github-desktop-4.0.0.json`。也可点“打开…”选择解压目录中 `dictionaries/zh-CN/` 下的词典。
+2. 确认“词典文件”已载入 `github-desktop-4.0.0.json`；未载入时，点“打开…”选择下载的词典。
 3. 在“预览与应用”页点“生成只读预览”。检查每条规则都显示 ✓、没有警告，并在“统一 diff”里核对译文。
 4. 点“应用词典…”并确认。看到成功提示后，重新打开 GitHub Desktop。
 
-词典同时锁定版本号和 bundle 摘要（由版本号、`main.js` 和 `renderer.js` 的 SHA-256 计算）。即使版本相同，文件不同也会拒绝预览。若校验失败或应用已更新，请换用匹配的词典并重新预览，勿修改版本或删除摘要来绕过检查。
+词典同时锁定版本号和 bundle 摘要（由版本号、`main.js` 和 `renderer.js` 的 SHA-256 计算）。程序在原 `main.js`、`renderer.js` 中按规则替换匹配的文本，保留脚本其余逻辑；不会用只含译文的文件覆盖原脚本，也不会绕过校验。版本或摘要不匹配、预览规则不符、原文件缺失或备份失败时会停止并提示原因。请勿修改版本或删除摘要来绕过检查。
 
 ## 恢复原文件
 
-1. 完全退出 GitHub Desktop，在助手中选中原版本和安装目录。
+1. 完全退出 GitHub Desktop，在助手中选中原版本和安装目录。程序在恢复前也会检查应用已退出；若仍在运行会停止恢复。
 2. 在“备份与恢复”页点“刷新备份”，按时间、版本和安装目录选中对应备份。
 3. 点“恢复选中备份…”并确认。恢复成功后重新打开 GitHub Desktop。
 
@@ -35,6 +29,7 @@
 
 ## 其他平台和进阶用法
 
+- Windows 桌面版 EXE 面向 x64；源码和 CLI 仍可用 Python 运行。
 - macOS 和 Linux 可用 `python3 -m gdt_localizer.gui` 启动助手，需安装 Tkinter 并自备匹配的词典。
 - CLI 可运行 `py -3 -m gdt_localizer preview --app "$env:LOCALAPPDATA\GitHubDesktop\app-4.0.0" --json` 自动查找词典并预览。自定义词典及离线操作见[词典指南](docs/DICTIONARY_GUIDE.md)。
 

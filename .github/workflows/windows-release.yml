@@ -1,0 +1,43 @@
+name: Windows release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests -v
+      - run: python -m pip install pyinstaller
+      - run: pyinstaller --noconfirm --clean --onefile --windowed --name GitHubDesktopLocalizer tools/windows_entry.py
+      - name: Smoke-test packaged executable startup
+        shell: pwsh
+        run: |
+          $application = Start-Process -FilePath dist/GitHubDesktopLocalizer.exe -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 3
+          if ($application.HasExited) { throw "GUI executable exited during startup with code $($application.ExitCode)." }
+          Stop-Process -Id $application.Id
+      - name: Prepare release assets
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path release-assets | Out-Null
+          Copy-Item dist/GitHubDesktopLocalizer.exe release-assets/
+          Copy-Item dictionaries/zh-CN/github-desktop-4.0.0.json release-assets/
+          Get-ChildItem release-assets/GitHubDesktopLocalizer.exe, release-assets/github-desktop-4.0.0.json | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $($_.Path | Split-Path -Leaf)" } | Set-Content release-assets/SHA256SUMS -Encoding ascii
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: GitHub Desktop Localizer ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            release-assets/GitHubDesktopLocalizer.exe
+            release-assets/github-desktop-4.0.0.json
+            release-assets/SHA256SUMS

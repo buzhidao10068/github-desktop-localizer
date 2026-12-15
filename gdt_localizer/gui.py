@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import queue
+import sys
 import tempfile
 import threading
 import tkinter as tk
@@ -546,7 +547,8 @@ class LocalizerWindow:
 
     def __init__(self, root: tk.Tk | None = None, controller: LocalizerController | None = None) -> None:
         self.root = root or tk.Tk()
-        self.controller = controller or LocalizerController()
+        default_dictionary_dir = Path(sys.executable).resolve().parent / "dictionaries" if getattr(sys, "frozen", False) else None
+        self.controller = controller or LocalizerController(dictionaries_dir=default_dictionary_dir)
         self.executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="gdt-localizer")
         self.results: queue.Queue[tuple[Callable[[Future[Any]], None], Future[Any]]] = queue.Queue()
         self._busy = False
@@ -557,6 +559,12 @@ class LocalizerWindow:
         self._install_by_display: dict[str, str] = {}
         self.root.title("GitHub Desktop 中文本地化助手")
         self.root.minsize(860, 680)
+        messagebox.showinfo(
+            "使用前请退出 GitHub Desktop",
+            "请先完全退出 GitHub Desktop，再继续检查、预览和应用词典。\n"
+            "恢复备份前也必须先退出 GitHub Desktop。",
+            parent=self.root,
+        )
         self._build()
         self.root.protocol("WM_DELETE_WINDOW", self._close)
         self.root.after(80, self._drain_results)
@@ -1192,7 +1200,7 @@ class LocalizerWindow:
         if not messagebox.askyesno(
             "恢复原文件",
             f"将使用校验过的备份恢复 GitHub Desktop 文件：\n{backup_id}\n\n"
-            "如果应用版本、安装目录或当前文件已变化，恢复会安全拒绝。继续吗？",
+            "请先完全退出 GitHub Desktop。恢复前会核对版本、安装目录及当前文件；不匹配时会停止。继续吗？",
             parent=self.root,
         ):
             return
