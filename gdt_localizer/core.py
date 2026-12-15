@@ -43,6 +43,7 @@ class Dictionary:
     source_version: str
     rules: tuple[Rule, ...]
     source_bundle_sha256: str | None = None
+    dictionary_sha256: str = ""
 
 
 @dataclass(frozen=True)
@@ -57,6 +58,16 @@ class AppSnapshot:
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _require_sha256(value: str | None, label: str) -> str:
+    """Validate a caller-supplied preview digest before any write can occur."""
+    if not isinstance(value, str) or not _SHA256_RE.fullmatch(value):
+        raise LocalizerError(
+            f"{label} is required and must be a 64-character SHA-256 hex string. "
+            "Run preview again and pass its exact digest."
+        )
+    return value.casefold()
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -257,7 +268,7 @@ def load_dictionary(path: str | Path) -> Dictionary:
         seen_sources.add(source_key)
         seen_ids.add(rule_id)
         rules.append(Rule(rule_id, file, source, replacement, expected_matches, group))
-    return Dictionary(source_version.strip(), tuple(rules), source_bundle_sha256)
+    return Dictionary(source_version.strip(), tuple(rules), source_bundle_sha256, sha256(raw))
 
 
 def _apply_rules(snapshot: AppSnapshot, dictionary: Dictionary) -> tuple[dict[str, bytes], list[dict[str, Any]], list[str]]:
@@ -373,6 +384,7 @@ def preview(app_value: str | Path, dictionary_path: str | Path) -> dict[str, Any
         "app": "GitHub Desktop",
         "version": snapshot.version,
         "bundle_sha256": snapshot.bundle_hash,
+        "dictionary_sha256": dictionary.dictionary_sha256,
         "total_rule_hits": total_hits,
         "files": files,
         "diff": "\n".join(diff_lines),
@@ -586,12 +598,19 @@ def apply_localization(
     *,
     backup_dir: str | Path | None = None,
     expected_bundle_hash: str | None = None,
+    expected_dictionary_sha256: str | None = None,
 ) -> dict[str, Any]:
+    expected_bundle_hash = _require_sha256(expected_bundle_hash, "expected_bundle_hash")
+    expected_dictionary_sha256 = _require_sha256(
+        expected_dictionary_sha256, "expected_dictionary_sha256"
+    )
     snapshot = read_snapshot(app_value)
     dictionary = load_dictionary(dictionary_path)
     outputs, rule_results, warnings = _apply_rules(snapshot, dictionary)
-    if expected_bundle_hash and expected_bundle_hash.casefold() != snapshot.bundle_hash:
+    if expected_bundle_hash != snapshot.bundle_hash:
         raise LocalizerError("The app bundle changed since preview. Run preview again before applying.")
+    if expected_dictionary_sha256 != dictionary.dictionary_sha256:
+        raise LocalizerError("The dictionary changed since preview. Run preview again before applying.")
     if any(not result["matches_expected"] for result in rule_results):
         raise LocalizerError("At least one dictionary rule has an unexpected match count. No files were changed.")
     if not any(outputs[name] != snapshot.originals[name] for name in APP_FILES):

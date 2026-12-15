@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -67,6 +68,7 @@ class LocalizerTests(unittest.TestCase):
                 self.dictionary,
                 backup_dir=self.backups,
                 expected_bundle_hash=expected_hash or preview["bundle_sha256"],
+                expected_dictionary_sha256=preview["dictionary_sha256"],
             )
 
     def test_preview_is_read_only_and_counts_exact_rules(self) -> None:
@@ -76,6 +78,7 @@ class LocalizerTests(unittest.TestCase):
 
         self.assertEqual(before, after)
         self.assertEqual(result["version"], "99.1.0")
+        self.assertEqual(result["dictionary_sha256"], hashlib.sha256(self.dictionary.read_bytes()).hexdigest())
         self.assertEqual(result["total_rule_hits"], 2)
         self.assertTrue(all(item["matches_expected"] for item in result["rules"]))
         self.assertEqual(result["files"]["main.js"]["original_sha256"], core.sha256(before["main.js"]))
@@ -165,6 +168,7 @@ class LocalizerTests(unittest.TestCase):
         self.assertEqual(backup_records[0]["backup_id"], result["backup_id"])
 
     def test_apply_rejects_bundle_changed_since_preview(self) -> None:
+        preview = core.preview(self.app, self.dictionary)
         wrong_hash = "0" * 64
         before = {name: (self.app / name).read_bytes() for name in core.APP_FILES}
         with self.assertRaisesRegex(core.LocalizerError, "changed since preview"):
@@ -173,7 +177,83 @@ class LocalizerTests(unittest.TestCase):
                 self.dictionary,
                 backup_dir=self.backups,
                 expected_bundle_hash=wrong_hash,
+                expected_dictionary_sha256=preview["dictionary_sha256"],
             )
+        self.assertEqual(before, {name: (self.app / name).read_bytes() for name in core.APP_FILES})
+        self.assertFalse(self.backups.exists())
+
+    def test_apply_rejects_dictionary_changed_since_preview(self) -> None:
+        preview = core.preview(self.app, self.dictionary)
+        original = {name: (self.app / name).read_bytes() for name in core.APP_FILES}
+        dictionary = json.loads(self.dictionary.read_text(encoding="utf-8"))
+        dictionary["rules"][0]["replacement"] = "其他文字"
+        self.dictionary.write_text(json.dumps(dictionary, ensure_ascii=False), encoding="utf-8")
+
+        with self.assertRaisesRegex(core.LocalizerError, "dictionary changed since preview"):
+            core.apply_localization(
+                self.app,
+                self.dictionary,
+                backup_dir=self.backups,
+                expected_bundle_hash=preview["bundle_sha256"],
+                expected_dictionary_sha256=preview["dictionary_sha256"],
+            )
+
+        self.assertEqual(original, {name: (self.app / name).read_bytes() for name in core.APP_FILES})
+        self.assertFalse(self.backups.exists())
+
+    def test_apply_requires_valid_preview_sha256_for_both_app_and_dictionary(self) -> None:
+        preview = core.preview(self.app, self.dictionary)
+        valid_digests = {
+            "expected_bundle_hash": preview["bundle_sha256"],
+            "expected_dictionary_sha256": preview["dictionary_sha256"],
+        }
+        invalid_cases = (
+            (
+                "missing bundle digest",
+                {"expected_dictionary_sha256": valid_digests["expected_dictionary_sha256"]},
+                "expected_bundle_hash",
+            ),
+            (
+                "empty bundle digest",
+                {**valid_digests, "expected_bundle_hash": ""},
+                "expected_bundle_hash",
+            ),
+            (
+                "malformed bundle digest",
+                {**valid_digests, "expected_bundle_hash": "not-a-hash"},
+                "expected_bundle_hash",
+            ),
+            (
+                "missing dictionary digest",
+                {"expected_bundle_hash": valid_digests["expected_bundle_hash"]},
+                "expected_dictionary_sha256",
+            ),
+            (
+                "empty dictionary digest",
+                {**valid_digests, "expected_dictionary_sha256": ""},
+                "expected_dictionary_sha256",
+            ),
+            (
+                "malformed dictionary digest",
+                {**valid_digests, "expected_dictionary_sha256": "not-a-hash"},
+                "expected_dictionary_sha256",
+            ),
+        )
+        before = {name: (self.app / name).read_bytes() for name in core.APP_FILES}
+
+        for label, digest_arguments, digest_name in invalid_cases:
+            with self.subTest(label=label):
+                with self.assertRaisesRegex(
+                    core.LocalizerError,
+                    f"{digest_name} is required and must be a 64-character SHA-256 hex string",
+                ):
+                    core.apply_localization(
+                        self.app,
+                        self.dictionary,
+                        backup_dir=self.backups,
+                        **digest_arguments,
+                    )
+
         self.assertEqual(before, {name: (self.app / name).read_bytes() for name in core.APP_FILES})
         self.assertFalse(self.backups.exists())
 
@@ -200,6 +280,7 @@ class LocalizerTests(unittest.TestCase):
                     self.dictionary,
                     backup_dir=self.app / "backups",
                     expected_bundle_hash=preview["bundle_sha256"],
+                    expected_dictionary_sha256=preview["dictionary_sha256"],
                 )
 
         self.assertEqual(before, {name: (self.app / name).read_bytes() for name in core.APP_FILES})

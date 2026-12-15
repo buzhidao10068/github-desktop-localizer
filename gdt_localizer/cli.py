@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shlex
 import sys
 from pathlib import Path
 from typing import Any
@@ -23,6 +25,14 @@ from .core import (
 
 def _json(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, indent=2)
+
+
+def _shell_quote(value: str) -> str:
+    if os.name == "nt":
+        # The documented Windows examples use PowerShell, whose single-quoted
+        # strings escape embedded quotes by doubling them.
+        return "'" + value.replace("'", "''") + "'"
+    return shlex.quote(value)
 
 
 def _print_preview(result: dict[str, Any]) -> None:
@@ -73,6 +83,11 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="Exact bundle_sha256 printed by preview; refuses if the app changed.",
     )
+    apply.add_argument(
+        "--confirm-dictionary-sha256",
+        required=True,
+        help="Exact dictionary_sha256 printed by preview; refuses if the dictionary changed.",
+    )
     apply.add_argument("--yes", action="store_true", required=True, help="Confirm the file replacement.")
     apply.add_argument("--backup-dir", help="Optional backup root; defaults to the user data directory.")
 
@@ -122,11 +137,24 @@ def run(args: argparse.Namespace) -> int:
             args.dictionary,
             backup_dir=args.backup_dir,
             expected_bundle_hash=args.confirm_bundle_hash,
+            expected_dictionary_sha256=args.confirm_dictionary_sha256,
         )
         print(f"Localized GitHub Desktop {result['version']}.")
         print(f"Backup ID: {result['backup_id']}")
         print(f"Backup path: {result['backup_dir']}")
-        print("Restore with: gdt-localizer restore --app <path> --backup-id " + result["backup_id"] + " --yes")
+        restore_args = [
+            "gdt-localizer",
+            "restore",
+            "--app",
+            "<path>",
+            "--backup-id",
+            str(result["backup_id"]),
+        ]
+        if args.backup_dir:
+            restore_args.extend(("--backup-dir", args.backup_dir))
+        restore_args.append("--yes")
+        shell = "PowerShell" if os.name == "nt" else "POSIX shell"
+        print(f"Restore with ({shell}): " + " ".join(_shell_quote(item) for item in restore_args))
         return 0
 
     if args.command == "backups":
