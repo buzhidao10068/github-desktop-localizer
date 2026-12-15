@@ -71,6 +71,25 @@ class LocalizerTests(unittest.TestCase):
                 expected_dictionary_sha256=preview["dictionary_sha256"],
             )
 
+    def test_normalize_deduplicates_paths_to_the_same_app_directory(self) -> None:
+        install_root = self.root / "case-alias-install"
+        lowercase_app = install_root / "resources" / "app"
+        uppercase_app = install_root / "Resources" / "app"
+        for app_dir in (lowercase_app, uppercase_app):
+            app_dir.mkdir(parents=True, exist_ok=True)
+            (app_dir / "package.json").write_text(
+                json.dumps({"name": "desktop", "version": "3.7.1"}), encoding="utf-8"
+            )
+            (app_dir / "main.js").write_text("main", encoding="utf-8")
+            (app_dir / "renderer.js").write_text("renderer", encoding="utf-8")
+
+        with patch.object(core.os.path, "samefile", return_value=True) as samefile:
+            normalized = core.normalize_app_dir(install_root)
+
+        self.assertEqual(normalized, lowercase_app.resolve())
+        if core.os.path.normcase("A") != core.os.path.normcase("a"):
+            samefile.assert_called_once_with(uppercase_app.resolve(), lowercase_app.resolve())
+
     def test_preview_is_read_only_and_counts_exact_rules(self) -> None:
         before = {name: (self.app / name).read_bytes() for name in core.APP_FILES}
         result = core.preview(self.app, self.dictionary)

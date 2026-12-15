@@ -94,6 +94,7 @@ def normalize_app_dir(value: str | Path) -> Path:
     candidates.append(supplied / "Contents" / "Resources" / "app")
     valid: list[Path] = []
     seen: set[str] = set()
+    seen_directories: list[Path] = []
     for candidate in candidates:
         if _has_link_between(supplied, candidate):
             raise LocalizerError(f"Refusing a symbolic-link app path: {candidate}")
@@ -104,7 +105,19 @@ def normalize_app_dir(value: str | Path) -> Path:
         key = os.path.normcase(str(canonical))
         if key in seen or not canonical.is_dir() or canonical.name != "app":
             continue
+        same_directory = False
+        for previous in seen_directories:
+            try:
+                if os.path.samefile(canonical, previous):
+                    same_directory = True
+                    break
+            except OSError:
+                # Keep scanning if a directory disappears while candidates are checked.
+                continue
+        if same_directory:
+            continue
         seen.add(key)
+        seen_directories.append(canonical)
         if canonical.parent.name.casefold() != "resources":
             continue
         valid.append(canonical)
