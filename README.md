@@ -7,7 +7,7 @@
 ## 下载和启动（Windows x64）
 
 1. 从 [最新 Release](https://github.com/buzhidao10068/github-desktop-localizer/releases/latest) 下载 `GitHubDesktopLocalizer.exe` 和 `github-desktop-4.0.0.json`，并按 `SHA256SUMS` 核对摘要。
-2. 将 JSON 原样放在 EXE 旁的 `dictionaries/zh-CN/` 目录中：`dictionaries/zh-CN/github-desktop-4.0.0.json`。目录不存在时请新建。
+2. 将两个文件放在同一文件夹，保留 JSON 原名和内容。程序优先查找 EXE 旁的 `dictionaries/zh-CN/github-desktop-4.0.0.json`，再查找与 EXE 并排的 JSON。
 3. 双击 EXE。程序会先提醒退出 GitHub Desktop；如果未自动找到词典，可在“词典文件”旁点“打开…”选择 JSON。
 
 ## 预览和应用

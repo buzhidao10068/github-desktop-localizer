@@ -1,5 +1,6 @@
 include README.md LICENSE pyproject.toml
 include .github/workflows/tests.yml
+include .github/workflows/windows-release.yml
 recursive-include docs *.md
 recursive-include tests *.py
 recursive-include tools *.py

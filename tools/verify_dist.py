@@ -169,6 +169,7 @@ def _sdist_files(sdist: Path, expected_name: str, expected_version: str, root: P
         "pyproject.toml",
         "MANIFEST.in",
         ".github/workflows/tests.yml",
+        ".github/workflows/windows-release.yml",
         *[path.relative_to(root).as_posix() for path in (root / "docs").glob("*.md") if path.is_file()],
         *[path.relative_to(root).as_posix() for path in (root / "tests").rglob("*.py") if path.is_file()],
         *[path.relative_to(root).as_posix() for path in (root / "tools").rglob("*.py") if path.is_file()],

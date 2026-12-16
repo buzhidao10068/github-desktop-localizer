@@ -705,6 +705,31 @@ class LocalizerTests(unittest.TestCase):
         self.assertEqual(len(backup_records), 1)
         self.assertEqual(backup_records[0]["backup_id"], result["backup_id"])
 
+    def test_backup_write_failure_leaves_originals_intact(self) -> None:
+        with patch.object(core, "_write_file_fully", side_effect=OSError("disk full")):
+            with self.assertRaisesRegex(core.LocalizerError, "backup"):
+                self._apply()
+        self.assertEqual({name: (self.app / name).read_bytes() for name in core.APP_FILES}, self.originals)
+        self.assertEqual(core.list_backups(self.backups), [])
+
+    def test_running_desktop_blocks_restore_before_writing(self) -> None:
+        outcome = self._apply()
+        localized = {name: (self.app / name).read_bytes() for name in core.APP_FILES}
+        with patch.object(core, "_assert_app_stopped", side_effect=core.LocalizerError("running")):
+            with self.assertRaisesRegex(core.LocalizerError, "running"):
+                core.restore_backup(self.app, outcome["backup_id"], backup_dir=self.backups)
+        self.assertEqual({name: (self.app / name).read_bytes() for name in core.APP_FILES}, localized)
+
+    def test_missing_bundle_file_blocks_apply(self) -> None:
+        preview = core.preview(self.app, self.dictionary)
+        (self.app / "renderer.js").unlink()
+        with self.assertRaises(core.LocalizerError):
+            core.apply_localization(self.app, self.dictionary, backup_dir=self.backups,
+                                    expected_bundle_hash=preview["bundle_sha256"],
+                                    expected_dictionary_sha256=preview["dictionary_sha256"])
+        self.assertFalse(self.backups.exists())
+        self.assertEqual((self.app / "main.js").read_bytes(), self.originals["main.js"])
+
     def test_apply_rejects_bundle_changed_since_preview(self) -> None:
         preview = core.preview(self.app, self.dictionary)
         wrong_hash = "0" * 64

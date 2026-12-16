@@ -28,6 +28,8 @@ from .core import find_default_dictionary
 _RULE_FILES = core.APP_FILES
 _RULE_FIELDS = {"id", "file", "source", "replacement", "expected_matches", "group"}
 MAX_DIFF_CHARS = 40_000
+TRIAL_VERSION = "4.0.0"
+TRIAL_SHA256 = "651e771414a3b6f2da4ecdc30fe2c275b4527e95914d4a2fb4dce6791850c38d"
 
 
 class DictionaryDocument:
@@ -260,6 +262,7 @@ class LocalizerController:
         *,
         backup_dir: str | Path | None = None,
         dictionaries_dir: str | Path | None = None,
+        release_dir: Path | None = None,
     ) -> None:
         self.app_dir: Path | None = None
         self.app_version: str | None = None
@@ -267,6 +270,7 @@ class LocalizerController:
         self.dictionary: DictionaryDocument | None = None
         self.backup_dir = Path(backup_dir).expanduser() if backup_dir is not None else None
         self.dictionaries_dir = Path(dictionaries_dir).expanduser() if dictionaries_dir is not None else None
+        self.release_dir = release_dir
         self.preview_result: dict[str, Any] | None = None
         self.preview_error: Exception | None = None
         self.last_action: dict[str, Any] | None = None
@@ -287,6 +291,15 @@ class LocalizerController:
     @property
     def dictionary_mismatch_reason(self) -> str | None:
         """Explain why the open dictionary does not target the selected install."""
+        if self.release_dir is not None:
+            if self.app_version and self.app_version != TRIAL_VERSION:
+                return f"检测到 GitHub Desktop {self.app_version}。此 EXE 仅支持 {TRIAL_VERSION}，请重新选择安装目录。"
+            if not self.dictionary:
+                return "请点“打开…”选择 github-desktop-4.0.0.json。恢复备份无需词典。"
+            if self.dictionary._loaded_sha256 != TRIAL_SHA256 or not self.dictionary.source_bundle_sha256:
+                return "词典摘要不匹配。请重新下载并打开本次发布的原始 JSON。"
+            if self.app_bundle_sha256 and self.dictionary.source_bundle_sha256 != self.app_bundle_sha256:
+                return "应用文件摘要不匹配，已停止预览。如已应用中文，请在“备份与恢复”中还原。"
         if not self.dictionary or not self.app_version or not self.app_bundle_sha256:
             return None
         dictionary_version = self.dictionary.source_version.strip()
@@ -332,6 +345,7 @@ class LocalizerController:
             and not self.dictionary.dirty
             and self.dictionary_matches_install
             and result.get("bundle_sha256") == self.app_bundle_sha256
+            and (self.release_dir is None or result.get("dictionary_sha256") == TRIAL_SHA256)
             and all(rule.get("matches_expected") for rule in result.get("rules", []))
             and bool(result.get("rules"))
             and not result.get("warnings")
@@ -364,7 +378,12 @@ class LocalizerController:
             self.dictionary is None
             or self.dictionary.source_version != snapshot.version
         ):
-            default_path = find_default_dictionary(snapshot.version, self.dictionaries_dir)
+            if self.release_dir is None:
+                default_path = find_default_dictionary(snapshot.version, self.dictionaries_dir)
+            else:
+                filename = f"github-desktop-{TRIAL_VERSION}.json"
+                candidates = (self.release_dir / "dictionaries" / "zh-CN" / filename, self.release_dir / filename)
+                default_path = next((path for path in candidates if path.is_file() and not path.is_symlink()), None)
             if default_path is not None:
                 self.dictionary = DictionaryDocument.load(default_path)
                 self._changed()
@@ -510,6 +529,8 @@ class LocalizerController:
         return True
 
     def begin_restore(self, backup_id: str) -> RestoreRequest:
+        if self.release_dir is not None and self.app_version != TRIAL_VERSION:
+            raise core.LocalizerError("请先选择 GitHub Desktop 4.0.0 的原安装目录。")
         if not self.app_dir:
             raise core.LocalizerError("Select a GitHub Desktop installation before restoring a backup.")
         if not backup_id:
@@ -545,10 +566,10 @@ def _read_text(widget: tk.Text) -> str:
 class LocalizerWindow:
     """A small Tkinter workflow for editing and applying Chinese dictionaries."""
 
-    def __init__(self, root: tk.Tk | None = None, controller: LocalizerController | None = None) -> None:
+    def __init__(self, root: tk.Tk | None = None, controller: LocalizerController | None = None, *, detect: bool = True) -> None:
         self.root = root or tk.Tk()
-        default_dictionary_dir = Path(sys.executable).resolve().parent / "dictionaries" if getattr(sys, "frozen", False) else None
-        self.controller = controller or LocalizerController(dictionaries_dir=default_dictionary_dir)
+        release_dir = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else None
+        self.controller = controller or LocalizerController(release_dir=release_dir)
         self.executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="gdt-localizer")
         self.results: queue.Queue[tuple[Callable[[Future[Any]], None], Future[Any]]] = queue.Queue()
         self._busy = False
@@ -559,16 +580,11 @@ class LocalizerWindow:
         self._install_by_display: dict[str, str] = {}
         self.root.title("GitHub Desktop 中文本地化助手")
         self.root.minsize(860, 680)
-        messagebox.showinfo(
-            "使用前请退出 GitHub Desktop",
-            "请先完全退出 GitHub Desktop，再继续检查、预览和应用词典。\n"
-            "恢复备份前也必须先退出 GitHub Desktop。",
-            parent=self.root,
-        )
         self._build()
         self.root.protocol("WM_DELETE_WINDOW", self._close)
         self.root.after(80, self._drain_results)
-        self._start_detect()
+        if detect:
+            self._start_detect()
 
     def _build(self) -> None:
         outer = ttk.Frame(self.root, padding=10)
@@ -620,11 +636,18 @@ class LocalizerWindow:
         self.notebook = ttk.Notebook(outer)
         self.notebook.grid(row=3, column=0, columnspan=5, sticky="nsew")
         outer.rowconfigure(3, weight=1)
-        self._build_editor_tab()
+        if self.controller.release_dir is None:
+            self._build_editor_tab()
+        else:
+            self.new_dictionary_button.pack_forget()
+            self.save_dictionary_button.pack_forget()
         self._build_preview_tab()
         self._build_backup_tab()
         self.status_var = tk.StringVar(value="正在查找 GitHub Desktop 安装…")
         ttk.Label(outer, textvariable=self.status_var, anchor="w").grid(row=4, column=0, columnspan=5, sticky="ew", pady=(8, 0))
+        ttk.Label(outer, text="应用或恢复前，请先完全退出 GitHub Desktop。助手不会自动关闭应用。").grid(
+            row=5, column=0, columnspan=5, sticky="w", pady=4
+        )
         self._refresh_controls()
 
     def _track_busy(self, widget: Any, idle_state: str = "normal") -> Any:
@@ -748,6 +771,7 @@ class LocalizerWindow:
         scroll = ttk.Scrollbar(tab, orient="vertical", command=self.backup_tree.yview)
         scroll.grid(row=0, column=1, sticky="ns")
         self.backup_tree.configure(yscrollcommand=scroll.set)
+        self.backup_tree.bind("<<TreeviewSelect>>", lambda _event: self._refresh_controls())
         actions = ttk.Frame(tab)
         actions.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(8, 0))
         self.refresh_backups_button = ttk.Button(actions, text="刷新备份", command=self._refresh_backups)
@@ -757,8 +781,28 @@ class LocalizerWindow:
         self.restore_button.pack(side="left", padx=6)
 
     def _show_error(self, error: Exception) -> None:
-        self.status_var.set(str(error))
-        messagebox.showerror("操作失败", str(error), parent=self.root)
+        detail = str(error)
+        reason = detail.casefold()
+        if detail.startswith("请先选择"):
+            message = detail
+        elif "running" in reason or "closed" in reason:
+            message = "无法确认 GitHub Desktop 已退出。请完全退出后重试。"
+        elif "different github desktop installation" in reason or "across versions" in reason:
+            message = "备份与所选安装目录或版本不匹配，已停止恢复。"
+        elif "differs from the localized file" in reason:
+            message = "当前文件与备份中记录的汉化后摘要不符，已停止恢复。"
+        elif "main.js" in reason or "renderer.js" in reason:
+            message = "请检查 main.js 和 renderer.js 是否齐全且可读取。"
+        elif "backup" in reason:
+            message = "无法创建或校验备份。请检查原安装目录、备份文件、可用空间和权限。"
+        elif "dictionary" in reason or "json" in reason:
+            message = "词典或配置文件无法读取或已变化。请检查文件，重新打开后再预览。"
+        elif "bundle" in reason or "changed" in reason or "differs" in reason:
+            message = "应用文件摘要已变化，请核对版本和安装目录后重新预览。"
+        else:
+            message = "操作停止。请检查安装目录、文件是否齐全及读写权限。"
+        self.status_var.set(message)
+        messagebox.showerror("操作失败", message, detail=detail, parent=self.root)
 
     def _submit(
         self,
@@ -808,6 +852,8 @@ class LocalizerWindow:
 
     def _detected(self, future: Future[Any]) -> None:
         installs = future.result()
+        if getattr(self.controller, "release_dir", None) is not None:
+            installs = sorted(installs, key=lambda item: item["version"] != TRIAL_VERSION)
         self._install_by_display.clear()
         displays: list[str] = []
         for item in installs:
@@ -837,6 +883,9 @@ class LocalizerWindow:
             self._refresh_controls()
             self._set_dictionary_status(f"已选择 GitHub Desktop {info['version']}。请检查词典并生成预览。")
         except Exception as exc:
+            self.controller.app_dir = None
+            self.controller._changed()
+            self._refresh_controls()
             self._show_error(exc)
 
     def _browse_app(self) -> None:
@@ -862,7 +911,9 @@ class LocalizerWindow:
 
     def _set_dictionary_status(self, message: str) -> None:
         version = self.controller.app_version
-        if version and not self.controller.dictionary_matches_install:
+        if getattr(self.controller, "release_dir", None) is not None:
+            message = self.controller.dictionary_mismatch_reason or message
+        elif version and not self.controller.dictionary_matches_install:
             message = (
                 f"当前词典未匹配 GitHub Desktop {version} 的版本或应用文件。"
                 "请打开、导入或新建适用于该安装的词典，再生成预览。"
@@ -1132,7 +1183,7 @@ class LocalizerWindow:
         assert result is not None
         if not messagebox.askyesno(
             "应用中文词典",
-            f"将修改 {result['target']} 中的 main.js 和 renderer.js，并创建原文件备份。\n\n"
+            f"请先完全退出 GitHub Desktop。将先备份 {result['target']} 中的原文件，再修改 main.js 和 renderer.js。\n\n"
             f"版本：{result['version']}\n命中：{result['total_rule_hits']}\n\n确认继续？",
             parent=self.root,
         ):

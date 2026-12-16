@@ -198,6 +198,37 @@ class LocalizerControllerTests(unittest.TestCase):
 
 
 class DefaultDictionaryTests(unittest.TestCase):
+    def test_release_requires_matching_version_bundle_and_original_dictionary(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            install = make_install(root, version="4.0.0")
+            controller = LocalizerController(release_dir=root)
+            controller.select_install(install)
+            self.assertFalse(controller.can_preview)
+            self.assertIn("打开", controller.dictionary_mismatch_reason)
+            filename = "github-desktop-4.0.0.json"
+            original = Path(__file__).resolve().parents[1] / "dictionaries" / "zh-CN" / filename
+            direct = root / filename
+            direct.write_bytes(original.read_bytes())
+            controller.select_install(install)
+            self.assertEqual(controller.dictionary_path, direct.resolve())
+            self.assertIn("应用文件摘要", controller.dictionary_mismatch_reason)
+            nested = root / "dictionaries" / "zh-CN" / filename
+            nested.parent.mkdir(parents=True)
+            unpinned = json.loads(original.read_bytes())
+            del unpinned["source_bundle_sha256"]
+            nested.write_text(json.dumps(unpinned), encoding="utf-8")
+            controller = LocalizerController(release_dir=root)
+            controller.select_install(install)
+            self.assertEqual(controller.dictionary_path, nested.resolve())
+            self.assertIn("词典摘要", controller.dictionary_mismatch_reason)
+            self.assertFalse(controller.can_preview)
+            self.assertFalse(controller.can_apply)
+            controller.select_install(make_install(root / "other"))
+            self.assertIn("仅支持", controller.dictionary_mismatch_reason)
+            with self.assertRaises(core.LocalizerError):
+                controller.begin_restore("backup")
+
     def test_bundled_trial_loads_and_rejects_a_different_bundle(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             controller = LocalizerController()
