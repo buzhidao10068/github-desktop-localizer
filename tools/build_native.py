@@ -60,7 +60,8 @@ def main() -> int:
     if not report_path.is_file():
         raise SystemExit("Packaged GUI did not produce its startup report.")
     report = json.loads(report_path.read_text(encoding="utf-8"))
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    # CI consoles may use a legacy encoding such as Windows cp1252.
+    print(json.dumps(report, ensure_ascii=True, indent=2))
     if completed.returncode != 0 or report.get("success") is not True:
         raise SystemExit("Packaged GUI startup or dictionary check failed.")
     if sys.platform == "darwin":

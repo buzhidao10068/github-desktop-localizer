@@ -139,11 +139,18 @@ def launch_check(app_dir: Path, directory: Path, label: str) -> dict:
                 time.sleep(0.25)
             alive = process.poll() is None
             code = process.poll()
+            observed_seconds = round(time.monotonic() - started, 1)
+            # Closing a whole Electron process group can itself produce fatal
+            # GPU/zygote diagnostics. Keep the startup snapshot separate from
+            # messages emitted by our deliberate shutdown.
+            startup_bytes = log_path.read_bytes()
         finally:
             stop_tree(process)
-    log = log_path.read_text(encoding="utf-8", errors="replace")
-    result = {"executable": str(executable), "running_after_seconds": round(time.monotonic() - started, 1),
-              "remained_running": alive, "early_exit_code": code, "log_tail": log[-16000:]}
+    log = startup_bytes.decode("utf-8", errors="replace")
+    teardown_log = log_path.read_bytes()[len(startup_bytes):].decode("utf-8", errors="replace")
+    result = {"executable": str(executable), "running_after_seconds": observed_seconds,
+              "remained_running": alive, "early_exit_code": code, "log_tail": log[-16000:],
+              "teardown_log_tail": teardown_log[-16000:]}
     if not alive:
         raise RuntimeError(f"{label} app exited before native startup check completed: {result}")
     fatal_markers = ("SyntaxError:", "A JavaScript error occurred in the main process",
@@ -226,7 +233,8 @@ def main() -> int:
     except Exception:
         report["error"] = traceback.format_exc()
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    # Keep console diagnostics safe on Windows runners using cp1252 stdout.
+    print(json.dumps(report, ensure_ascii=True, indent=2))
     return 0 if report["success"] else 1
 
 
