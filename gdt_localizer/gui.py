@@ -22,7 +22,9 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from typing import Any, Callable
 
 from . import core
+from . import platform_support
 from .core import find_default_dictionary
+from .release_catalog import release_targets
 
 
 _RULE_FILES = core.APP_FILES
@@ -263,6 +265,8 @@ class LocalizerController:
         backup_dir: str | Path | None = None,
         dictionaries_dir: str | Path | None = None,
         release_dir: Path | None = None,
+        release_platform: str | None = None,
+        release_arch: str | None = None,
     ) -> None:
         self.app_dir: Path | None = None
         self.app_version: str | None = None
@@ -271,6 +275,7 @@ class LocalizerController:
         self.backup_dir = Path(backup_dir).expanduser() if backup_dir is not None else None
         self.dictionaries_dir = Path(dictionaries_dir).expanduser() if dictionaries_dir is not None else None
         self.release_dir = release_dir
+        self.release_targets = release_targets(release_platform, release_arch) if release_dir is not None else []
         self.preview_result: dict[str, Any] | None = None
         self.preview_error: Exception | None = None
         self.last_action: dict[str, Any] | None = None
@@ -292,11 +297,16 @@ class LocalizerController:
     def dictionary_mismatch_reason(self) -> str | None:
         """Explain why the open dictionary does not target the selected install."""
         if self.release_dir is not None:
-            if self.app_version and self.app_version != TRIAL_VERSION:
-                return f"检测到 GitHub Desktop {self.app_version}。此 EXE 仅支持 {TRIAL_VERSION}，请重新选择安装目录。"
+            versions = {target["version"] for target in self.release_targets}
+            if self.app_version and self.app_version not in versions:
+                supported = "、".join(sorted(versions)) or "本次发布列出的构建"
+                return f"检测到 GitHub Desktop {self.app_version}。此程序仅支持 {supported}，请重新选择安装目录。"
             if not self.dictionary:
-                return "请点“打开…”选择 github-desktop-4.0.0.json。恢复备份无需词典。"
-            if self.dictionary._loaded_sha256 != TRIAL_SHA256 or not self.dictionary.source_bundle_sha256:
+                return "请点“打开…”选择本次发布的 JSON 词典。恢复备份无需词典。"
+            if (not any(target["sha256"] == self.dictionary._loaded_sha256
+                        and target["source_bundle_sha256"] == self.dictionary.source_bundle_sha256
+                        and target["version"] == self.dictionary.source_version
+                        for target in self.release_targets)):
                 return "词典摘要不匹配。请重新下载并打开本次发布的原始 JSON。"
             if self.app_bundle_sha256 and self.dictionary.source_bundle_sha256 != self.app_bundle_sha256:
                 return "应用文件摘要不匹配，已停止预览。如已应用中文，请在“备份与恢复”中还原。"
@@ -345,7 +355,8 @@ class LocalizerController:
             and not self.dictionary.dirty
             and self.dictionary_matches_install
             and result.get("bundle_sha256") == self.app_bundle_sha256
-            and (self.release_dir is None or result.get("dictionary_sha256") == TRIAL_SHA256)
+            and (self.release_dir is None or any(result.get("dictionary_sha256") == target["sha256"]
+                                                 for target in self.release_targets))
             and all(rule.get("matches_expected") for rule in result.get("rules", []))
             and bool(result.get("rules"))
             and not result.get("warnings")
@@ -377,12 +388,19 @@ class LocalizerController:
         if load_default and (
             self.dictionary is None
             or self.dictionary.source_version != snapshot.version
+            or (not self.dictionary.dirty and self.dictionary.source_bundle_sha256 != snapshot.bundle_hash)
         ):
             if self.release_dir is None:
-                default_path = find_default_dictionary(snapshot.version, self.dictionaries_dir)
+                default_path = find_default_dictionary(snapshot.version, self.dictionaries_dir, bundle_sha256=snapshot.bundle_hash)
             else:
-                filename = f"github-desktop-{TRIAL_VERSION}.json"
-                candidates = (self.release_dir / "dictionaries" / "zh-CN" / filename, self.release_dir / filename)
+                targets = sorted(
+                    (target for target in self.release_targets if target["version"] == snapshot.version),
+                    key=lambda target: target["source_bundle_sha256"] != snapshot.bundle_hash,
+                )
+                roots = [self.release_dir / "dictionaries" / "zh-CN", self.release_dir]
+                if hasattr(sys, "_MEIPASS"):
+                    roots.append(Path(sys._MEIPASS) / "dictionaries" / "zh-CN")
+                candidates = (root / target["dictionary"] for target in targets for root in roots)
                 default_path = next((path for path in candidates if path.is_file() and not path.is_symlink()), None)
             if default_path is not None:
                 self.dictionary = DictionaryDocument.load(default_path)
@@ -529,8 +547,8 @@ class LocalizerController:
         return True
 
     def begin_restore(self, backup_id: str) -> RestoreRequest:
-        if self.release_dir is not None and self.app_version != TRIAL_VERSION:
-            raise core.LocalizerError("请先选择 GitHub Desktop 4.0.0 的原安装目录。")
+        if self.release_dir is not None and self.app_version not in {target["version"] for target in self.release_targets}:
+            raise core.LocalizerError("请先选择本次发布支持的 GitHub Desktop 安装或汉化副本。")
         if not self.app_dir:
             raise core.LocalizerError("Select a GitHub Desktop installation before restoring a backup.")
         if not backup_id:
@@ -731,6 +749,8 @@ class LocalizerWindow:
         self.preview_button.pack(side="left")
         self.apply_button = ttk.Button(buttons, text="应用词典…", command=self._apply)
         self.apply_button.pack(side="left", padx=6)
+        self.launch_button = ttk.Button(buttons, text="打开汉化版", command=self._launch)
+        self.launch_button.pack(side="left", padx=6)
         self.export_button = ttk.Button(buttons, text="导出完整 diff…", command=self._export_diff)
         self.export_button.pack(side="right")
         self.preview_summary_var = tk.StringVar(value="尚未生成预览。")
@@ -848,16 +868,21 @@ class LocalizerWindow:
             self.root.after(80, self._drain_results)
 
     def _start_detect(self) -> None:
-        self._submit(core.discover_installs, self._detected, "正在查找常见安装位置…")
+        self._submit(
+            lambda: [*platform_support.discover_prepared_installs(), *core.discover_installs()],
+            self._detected, "正在查找已安装应用和汉化副本…",
+        )
 
     def _detected(self, future: Future[Any]) -> None:
         installs = future.result()
         if getattr(self.controller, "release_dir", None) is not None:
-            installs = sorted(installs, key=lambda item: item["version"] != TRIAL_VERSION)
+            versions = {target["version"] for target in self.controller.release_targets}
+            installs = sorted(installs, key=lambda item: (item["version"] not in versions, not item.get("prepared")))
         self._install_by_display.clear()
         displays: list[str] = []
         for item in installs:
-            display = f"GitHub Desktop {item['version']} — {item['path']}"
+            kind = "汉化副本" if item.get("prepared") else "原安装"
+            display = f"GitHub Desktop {item['version']}（{kind}）— {item['path']}"
             displays.append(display)
             self._install_by_display[display] = item["path"]
         self.install_combo.configure(values=displays)
@@ -1181,9 +1206,13 @@ class LocalizerWindow:
             return
         result = self.controller.preview_result
         assert result is not None
+        copy_notice = (
+            "将在用户目录创建独立汉化副本，保留原安装；之后请用“打开汉化版”启动。\n\n"
+            if sys.platform in {"darwin", "linux"} else ""
+        )
         if not messagebox.askyesno(
             "应用中文词典",
-            f"请先完全退出 GitHub Desktop。将先备份 {result['target']} 中的原文件，再修改 main.js 和 renderer.js。\n\n"
+            f"请先完全退出 GitHub Desktop。应用前会自动备份。\n\n{copy_notice}"
             f"版本：{result['version']}\n命中：{result['total_rule_hits']}\n\n确认继续？",
             parent=self.root,
         ):
@@ -1194,36 +1223,80 @@ class LocalizerWindow:
             self._show_error(exc)
             return
 
+        prepared_path: list[Path] = []
+
         def work() -> dict[str, Any]:
-            return core.apply_localization(
-                request.app_dir,
+            core._assert_app_stopped(request.app_dir)
+            prepared = platform_support.prepare_install(request.app_dir)
+            prepared_path.append(prepared.app_dir)
+            if core.read_snapshot(prepared.app_dir).bundle_hash != request.bundle_sha256:
+                raise core.LocalizerError("已有汉化副本。请选中该副本恢复备份，或点“打开汉化版”使用。")
+            outcome = core.apply_localization(
+                prepared.app_dir,
                 request.dictionary_path,
                 backup_dir=request.backup_dir,
                 expected_bundle_hash=request.bundle_sha256,
                 expected_dictionary_sha256=request.dictionary_sha256,
             )
+            try:
+                finalized = platform_support.finalize_install(prepared.app_dir)
+            except Exception as exc:
+                raise core.LocalizerError(
+                    f"翻译已写入并备份，但启动准备未完成：{exc}\n"
+                    f"副本：{prepared.app_dir}\n备份 ID：{outcome['backup_id']}\n"
+                    "可点“打开汉化版”重试启动准备，或在“备份与恢复”中还原。"
+                ) from exc
+            outcome["app_dir"] = str(finalized.app_dir if finalized is not None else prepared.app_dir)
+            return outcome
 
         def done(future: Future[Any]) -> None:
             try:
                 outcome = future.result()
             except Exception as exc:
                 self.controller.complete_apply(request, error=exc)
+                if prepared_path:
+                    self.controller.select_install(prepared_path[0])
+                    self.app_var.set(str(prepared_path[0]))
+                    self._sync_dictionary_path()
+                self._refresh_backups()
                 self._show_error(exc)
                 return
             accepted = self.controller.complete_apply(request, result=outcome)
+            if accepted:
+                self.controller.select_install(outcome["app_dir"])
+                self.app_var.set(outcome["app_dir"])
+                self._sync_dictionary_path()
             self._refresh_backups()
             if accepted:
                 self._show_preview(None)
                 messagebox.showinfo(
                     "本地化已应用",
-                    f"已完成 GitHub Desktop {outcome['version']} 的本地化。\n备份 ID：{outcome['backup_id']}\n备份位置：{outcome['backup_dir']}",
+                    f"已完成 GitHub Desktop {outcome['version']} 的本地化。\n请点“打开汉化版”启动。\n"
+                    f"备份 ID：{outcome['backup_id']}\n备份位置：{outcome['backup_dir']}",
                     parent=self.root,
                 )
-                self.status_var.set("本地化已应用；可以在“备份与恢复”中恢复原文件。")
+                self.status_var.set("本地化已应用；点“打开汉化版”启动。需要还原时使用“备份与恢复”。")
             else:
                 self.status_var.set("应用操作已完成，但界面上下文已变化；请重新检测状态并核对备份。")
 
         self._submit(work, done, "正在核验预览摘要、创建备份并应用词典…", write=True)
+
+    def _launch(self) -> None:
+        if not self.controller.app_dir or self._busy:
+            return
+        target = self.controller.app_dir
+
+        def work() -> None:
+            prepared = platform_support.prepared_install(target)
+            if prepared is not None and prepared.state != "ready":
+                platform_support.finalize_install(target)
+            platform_support.launch_install(target)
+
+        def done(future: Future[Any]) -> None:
+            future.result()
+            self.status_var.set("已请求打开所选 GitHub Desktop。")
+
+        self._submit(work, done, "正在准备并打开 GitHub Desktop…", write=True)
 
     def _refresh_backups(self) -> None:
         try:
@@ -1262,7 +1335,9 @@ class LocalizerWindow:
             return
 
         def work() -> dict[str, Any]:
-            return core.restore_backup(request.app_dir, request.backup_id, backup_dir=request.backup_dir)
+            outcome = core.restore_backup(request.app_dir, request.backup_id, backup_dir=request.backup_dir)
+            platform_support.finalize_install(request.app_dir)
+            return outcome
 
         def done(future: Future[Any]) -> None:
             try:
@@ -1273,6 +1348,7 @@ class LocalizerWindow:
                 return
             accepted = self.controller.complete_restore(request, result=outcome)
             if accepted:
+                self.controller.select_install(request.app_dir)
                 self._show_preview(None)
                 self.status_var.set(f"已恢复备份 {outcome['backup_id']}。")
             else:
@@ -1287,6 +1363,7 @@ class LocalizerWindow:
             widget.configure(state="disabled" if self._busy else idle_state)
         self.preview_button.configure(state="disabled" if self._busy or not self.controller.can_preview else "normal")
         self.apply_button.configure(state="disabled" if self._busy or not self.controller.can_apply else "normal")
+        self.launch_button.configure(state="disabled" if self._busy or not self.controller.app_dir else "normal")
         self.restore_button.configure(state="disabled" if self._busy or not self.backup_tree.selection() else "normal")
         self.export_button.configure(state="normal" if self._last_diff else "disabled")
         self.detect_button.configure(state="disabled" if self._busy else "normal")

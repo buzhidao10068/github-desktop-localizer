@@ -167,9 +167,15 @@ def normalize_app_dir(value: str | Path) -> Path:
     if package_path.is_symlink() or not package_path.is_file():
         raise LocalizerError(f"Expected a regular package.json in {app_dir}.")
     package = _read_json(package_path)
-    if package.get("name") != "desktop":
+    official = package.get("name") == "desktop"
+    community = (
+        package.get("name") == "github-desktop"
+        and package.get("productName") == "GitHub Desktop"
+        and package.get("bundleID") == "com.github.GitHubClient"
+    )
+    if not (official or community):
         raise LocalizerError(
-            f'Expected package.json name "desktop" for GitHub Desktop in {app_dir}.'
+            f"Expected an official or supported community GitHub Desktop package.json in {app_dir}."
         )
     version = package.get("version")
     if not isinstance(version, str) or not version.strip():
@@ -284,8 +290,10 @@ def read_snapshot(app_value: str | Path) -> AppSnapshot:
     )
 
 
-def find_default_dictionary(version: str, dictionaries_dir: str | Path | None = None) -> Path | None:
-    """Look for an exact version in the explicit, bundled and shared locations."""
+def find_default_dictionary(
+    version: str, dictionaries_dir: str | Path | None = None, *, bundle_sha256: str | None = None
+) -> Path | None:
+    """Find a dictionary for the exact version and, when known, app bundle."""
     if not VERSION_RE.fullmatch(version):
         return None
     package = Path(__file__).resolve().parent
@@ -293,16 +301,36 @@ def find_default_dictionary(version: str, dictionaries_dir: str | Path | None = 
     roots = [Path(dictionaries_dir).expanduser()] if dictionaries_dir is not None else []
     roots.append(bundled if bundled.is_dir() else package.parent / "dictionaries")
     roots.append(Path(os.environ.get("PROGRAMDATA", Path.home())) / "GitHubDesktopLocalizer" / "dictionaries")
+    fallback: Path | None = None
     for root in roots:
-        candidate = root / "zh-CN" / f"github-desktop-{version}.json"
-        if candidate.is_file() and not candidate.is_symlink():
-            return candidate
-    return None
+        language_dir = root / "zh-CN"
+        base = language_dir / f"github-desktop-{version}.json"
+        candidates = [base, *sorted(language_dir.glob(f"github-desktop-{version}-*.json"))]
+        for candidate in candidates:
+            if not candidate.is_file() or candidate.is_symlink():
+                continue
+            if bundle_sha256 is None:
+                return candidate
+            try:
+                dictionary = load_dictionary(candidate)
+            except LocalizerError:
+                continue
+            if dictionary.source_version != version:
+                continue
+            if fallback is None:
+                fallback = candidate
+            if dictionary.source_bundle_sha256 == bundle_sha256:
+                return candidate
+    # Retain a version match to explain a bundle mismatch instead of silently
+    # accepting a different build. preview/apply enforce the hash lock.
+    return fallback
 
 
-def _dictionary_for_version(version: str, path: str | Path | None) -> Dictionary:
+def _dictionary_for_version(
+    version: str, path: str | Path | None, *, bundle_sha256: str | None = None
+) -> Dictionary:
     if path is None:
-        path = find_default_dictionary(version)
+        path = find_default_dictionary(version, bundle_sha256=bundle_sha256)
         if path is None:
             raise LocalizerError(f"No default dictionary for GitHub Desktop {version}. Specify --dictionary.")
     return load_dictionary(path)
@@ -457,7 +485,9 @@ def _apply_rules(snapshot: AppSnapshot, dictionary: Dictionary) -> tuple[dict[st
 
 def preview(app_value: str | Path, dictionary_path: str | Path | None) -> dict[str, Any]:
     snapshot = read_snapshot(app_value)
-    dictionary = _dictionary_for_version(snapshot.version, dictionary_path)
+    dictionary = _dictionary_for_version(
+        snapshot.version, dictionary_path, bundle_sha256=snapshot.bundle_hash
+    )
     outputs, rules, warnings = _apply_rules(snapshot, dictionary)
     files: dict[str, Any] = {}
     diff_lines: list[str] = []
@@ -881,7 +911,9 @@ def build_offline_bundle(
         expected_dictionary_sha256, "expected_dictionary_sha256"
     )
     snapshot = read_snapshot(app_value)
-    dictionary = _dictionary_for_version(snapshot.version, dictionary_path)
+    dictionary = _dictionary_for_version(
+        snapshot.version, dictionary_path, bundle_sha256=snapshot.bundle_hash
+    )
     outputs, rule_results, _warnings = _apply_rules(snapshot, dictionary)
     if expected_bundle_hash != snapshot.bundle_hash:
         raise LocalizerError("The app bundle changed since preview. Run preview again before building.")
@@ -1258,7 +1290,9 @@ def apply_localization(
         expected_dictionary_sha256, "expected_dictionary_sha256"
     )
     snapshot = read_snapshot(app_value)
-    dictionary = _dictionary_for_version(snapshot.version, dictionary_path)
+    dictionary = _dictionary_for_version(
+        snapshot.version, dictionary_path, bundle_sha256=snapshot.bundle_hash
+    )
     outputs, rule_results, warnings = _apply_rules(snapshot, dictionary)
     if expected_bundle_hash != snapshot.bundle_hash:
         raise LocalizerError("The app bundle changed since preview. Run preview again before applying.")

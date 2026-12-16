@@ -1,13 +1,27 @@
 include README.md LICENSE pyproject.toml
 include .github/workflows/tests.yml
-include .github/workflows/windows-release.yml
+include .github/workflows/desktop-release.yml
 recursive-include docs *.md
 recursive-include tests *.py
-recursive-include tools *.py
+recursive-include tools *.py *.cjs
 recursive-include gdt_localizer *.py
+include gdt_localizer/release_catalog.json
 prune dictionaries
+include dictionaries/platform-sources.json
 include dictionaries/zh-CN/github-desktop-4.0.0.json
 include dictionaries/zh-CN/github-desktop-4.0.0.provenance.md
+include dictionaries/zh-CN/github-desktop-4.0.0-macos-x64.json
+include dictionaries/zh-CN/github-desktop-4.0.0-macos-x64.provenance.md
+include dictionaries/zh-CN/github-desktop-4.0.0-macos-arm64.json
+include dictionaries/zh-CN/github-desktop-4.0.0-macos-arm64.provenance.md
+include dictionaries/zh-CN/github-desktop-3.4.13-linux1-linux-x64.json
+include dictionaries/zh-CN/github-desktop-3.4.13-linux1-linux-x64.provenance.md
 prune build
 prune dist
+prune native-build
+prune native-dist
+prune native-stage
+prune native-output
+prune native-artifacts
+prune release-assets
 global-exclude *.py[cod] *.exe *.dll *.msi *.dmg *.app *.appx *.msix *.deb *.rpm *.pkg *.appimage *.asar *.pdb *.cs *.xaml *.resx *.sln *.csproj *.zh *.so *.dylib *.pyd *.bin *.7z *.rar *.zip

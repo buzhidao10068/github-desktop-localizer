@@ -32,9 +32,22 @@ GitHub Desktop 是本工具的目标应用名称。本项目与 GitHub、GitHub 
 
 工具读取目标安装目录中的 `package.json`、`main.js` 与 `renderer.js`，并可按用户明确选择读取本地 `.nupkg` 中的元数据和两个 JavaScript 文件。预览、修改或恢复均由用户主动发起。仓库不分发 GitHub Desktop 本体、可执行文件、安装包或完整应用脚本。`bundle_sha256` 仅由应用版本和这两个目标文件的哈希计算，不是整包校验或签名验证。
 
+v0.6.0 的 Release 分发的是本工具自己的 Windows x64 EXE、macOS x64/arm64 图形程序 ZIP 和 Linux x64 tar.gz，以及独立 JSON 词典、来源记录和 `SHA256SUMS`。这些可执行程序不是 GitHub Desktop 本体。程序内置本工具与 Python/Tk 运行所需组件；第三方运行时仍受各自许可约束。macOS 和 Linux GUI 从用户所选的现有安装创建用户副本，应用规则后准备启动环境；原安装保持不变。macOS 副本的本地临时签名不是 GitHub 官方签名，Localizer 的 macOS 包也未经 Apple 公证。
+
 ## 代码许可与词典数据
 
-工具 v0.4.0 随附的 [4.0.0 简体中文试用词典](../dictionaries/zh-CN/github-desktop-4.0.0.provenance.md)包含匹配所需的上游英文片段及上下文。源码 ZIP、sdist 和 wheel 均在词典旁保留来源记录与 GitHub Desktop 的 MIT 许可声明。OpenAI Codex 撰写的新增译文和规则编排拟单独采用 MIT 许可，尚无权利人确认授权的记录。
+工具 v0.6.0 随附四份简体中文试用词典，包含匹配所需的最少上游英文片段及上下文。每份词典单独锁定版本和目标 JS 摘要：
+
+| 词典目标 | 来源与许可记录 |
+| --- | --- |
+| 官方 GitHub Desktop 4.0.0 Windows x64 | [Windows 来源记录](../dictionaries/zh-CN/github-desktop-4.0.0.provenance.md) |
+| 官方 GitHub Desktop 4.0.0 macOS x64 | [macOS x64 来源记录](../dictionaries/zh-CN/github-desktop-4.0.0-macos-x64.provenance.md) |
+| 官方 GitHub Desktop 4.0.0 macOS arm64 | [macOS arm64 来源记录](../dictionaries/zh-CN/github-desktop-4.0.0-macos-arm64.provenance.md) |
+| shiftkey/desktop 社区版 3.4.13-linux1 Linux x64 | [Linux 来源记录](../dictionaries/zh-CN/github-desktop-3.4.13-linux1-linux-x64.provenance.md) |
+
+Linux 词典的来源是 shiftkey 社区构建，不能称为 GitHub 官方 Linux 版。上游包链接、整包摘要的核对来源、目标文件摘要、规则数量与离线检查结果均在各自记录中列出；[平台来源清单](../dictionaries/platform-sources.json)和程序的发布清单记录对应目标。
+
+源码 ZIP、sdist、wheel 与原生程序内均保留词典、来源记录及上游 MIT 许可声明；Release 另附 JSON 与对应记录。OpenAI Codex 撰写的新增译文和规则编排拟单独采用 MIT 许可，尚无权利人确认授权的记录。该许可边界沿用既有记录，不因新增原生程序而改变。
 
 [LICENSE](../LICENSE) 中的 MIT 授权适用于本仓库原创代码。它不授予 GitHub Desktop、上游资源、旧词库或单独提交词典的权利。词典数据必须随提交声明作者、来源和单独的明确许可；没有授权依据的内容不得提交。仓库不得以代码许可暗示对外部材料享有权利。
 

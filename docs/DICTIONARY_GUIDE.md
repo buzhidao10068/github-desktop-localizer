@@ -1,10 +1,25 @@
 # 版本锁定词典指南
 
-工具 v0.4.0 的源码 ZIP、sdist 和 wheel 均提供 [GitHub Desktop 4.0.0 简体中文试用词典](../dictionaries/zh-CN/github-desktop-4.0.0.json)，仅离线验证过 Windows x64 官方构建的部分界面文案。该词典锁定版本号和 `source_bundle_sha256`。使用前请查看[来源、许可和验证范围](../dictionaries/zh-CN/github-desktop-4.0.0.provenance.md)。
+## v0.6.0 下载与使用
 
-在 GUI 中选择安装目录，或在 CLI 的 `preview`、`offline-build`、`apply` 中省略 `--dictionary`，工具会按精确版本查找词典。源码中的 `dictionaries/zh-CN/` 在安装后位于 `gdt_localizer` 包内。找不到匹配版本时，可用“打开…”或 `--dictionary` 指定自己的词典。应用和离线构建仍须提供预览得到的两项摘要。
+v0.6.0 的图形程序内置四份版本锁定词典，通常不必另行下载 JSON。Release 也单独附上这四份 JSON、各自的来源与许可说明（`.provenance.md`）以及覆盖附件的 `SHA256SUMS`。JSON 是 Localizer 的替换规则，不是 GitHub Desktop 自带的语言文件；不要用只含译文的 JS 文件整体替换应用资源。
 
-`template` 命令只生成占位示例。词典作者应在自己有权使用的 GitHub Desktop 安装副本上逐版本采集和验证。
+| 目标系统 | GitHub Desktop 目标 | 对应独立词典 |
+| --- | --- | --- |
+| Windows x64 | 官方 4.0.0 | [github-desktop-4.0.0.json](../dictionaries/zh-CN/github-desktop-4.0.0.json) |
+| macOS x64 | 官方 4.0.0 | [github-desktop-4.0.0-macos-x64.json](../dictionaries/zh-CN/github-desktop-4.0.0-macos-x64.json) |
+| macOS arm64 | 官方 4.0.0 | [github-desktop-4.0.0-macos-arm64.json](../dictionaries/zh-CN/github-desktop-4.0.0-macos-arm64.json) |
+| Linux x64 | shiftkey/desktop 社区版 3.4.13-linux1 | [github-desktop-3.4.13-linux1-linux-x64.json](../dictionaries/zh-CN/github-desktop-3.4.13-linux1-linux-x64.json) |
+
+Release 程序附件为 Windows 的 `GitHubDesktopLocalizer.exe`、macOS x64 和 arm64 各自的 ZIP，以及 Linux x64 的 tar.gz。先下载适合自己操作系统和架构的程序；macOS 与 Linux 需先解压。运行程序后，先退出 GitHub Desktop，选择安装目录并生成预览。确认目标版本、预览摘要和规则命中无误后，点击“应用词典…”。版本、架构对应的 JS 摘要不匹配时，程序会拒绝应用；不要修改词典里的版本或摘要来绕过检查。
+
+Windows 版在所选安装上备份后应用。macOS 与 Linux 版会在用户目录建立独立副本，保留原安装；应用后点“打开汉化版”启动副本。需要恢复时，先退出 GitHub Desktop，在“备份与恢复”页选择该副本对应的备份。恢复后也可用“打开汉化版”启动。
+
+macOS 包未经 Apple 公证；首次运行可能需要在系统安全设置中手动允许。汉化后的副本使用本机临时签名，不再具有 GitHub 官方应用的原始签名。Linux 仅适配 shiftkey/desktop 的 x64 社区构建，不是 GitHub 官方 Linux 版本；运行还依赖发行版提供的桌面库和 Chromium sandbox 环境。Linux 原生包以 Ubuntu 22.04 x64 为构建基线，其他发行版需自行验证。
+
+如果使用命令行或自行管理词典，可在 [JSON 格式](#json-格式) 查看结构。每个文件旁的 `.provenance.md` 记录了对应包、规则数量、摘要、验证范围和许可来源。`template` 命令只生成占位示例；制作词典时必须针对有权使用的精确版本重新采集和验证。
+
+源码、wheel 和 sdist 也随附这些词典。在 GUI 选择安装目录，或在 CLI 的 `preview`、`offline-build`、`apply` 中省略 `--dictionary`，工具会按版本与 bundle 摘要查找匹配词典。找不到时可用“打开…”或 `--dictionary` 指定自己的词典。CLI 的 `apply` 修改明确选择的目录，不自动创建 GUI 使用的用户副本；应用和离线构建仍须提供本次预览得到的两项摘要。
 
 ## JSON 格式
 

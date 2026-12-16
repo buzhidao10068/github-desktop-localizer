@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import email.parser
+import json
 import os
 import argparse
 from pathlib import Path, PurePosixPath
@@ -15,10 +16,37 @@ import venv
 import zipfile
 
 
-DICTIONARY_FILES = {
-    "dictionaries/zh-CN/github-desktop-4.0.0.json",
-    "dictionaries/zh-CN/github-desktop-4.0.0.provenance.md",
-}
+CATALOG_FILE = "gdt_localizer/release_catalog.json"
+
+
+def _dictionary_files(root: Path) -> set[str]:
+    """Return every catalog dictionary and its provenance record.
+
+    Keeping this list derived from the catalog prevents a new native target
+    from being silently omitted from the wheel or source archive.  Provenance
+    uses the conventional sibling name ``<dictionary>.provenance.md``; every
+    release dictionary is required to carry that record.
+    """
+    catalog_path = root / CATALOG_FILE
+    try:
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        _fail(f"cannot read release catalog: {exc}")
+    targets = catalog.get("targets") if isinstance(catalog, dict) else None
+    if not isinstance(targets, list) or not targets:
+        _fail("release catalog has no targets")
+    files: set[str] = set()
+    for target in targets:
+        if not isinstance(target, dict) or not isinstance(target.get("dictionary"), str):
+            _fail("release catalog target has no dictionary filename")
+        dictionary = Path("dictionaries") / "zh-CN" / target["dictionary"]
+        if dictionary.name != target["dictionary"] or dictionary.suffix != ".json":
+            _fail(f"invalid dictionary filename in release catalog: {target['dictionary']!r}")
+        provenance = dictionary.with_suffix(".provenance.md")
+        files.update({dictionary.as_posix(), provenance.as_posix()})
+    return files
+
+
 FORBIDDEN_COMPONENTS = {
     "recovered-source",
     "recovered_source",
@@ -113,13 +141,19 @@ def _package_source_paths(root: Path) -> set[str]:
     }
 
 
-def _wheel_files(wheel: Path, expected_name: str, expected_version: str, root: Path) -> None:
+def _wheel_files(
+    wheel: Path, expected_name: str, expected_version: str, root: Path, dictionary_files: set[str]
+) -> None:
     package_paths = _package_source_paths(root)
-    data_paths = {f"gdt_localizer/{name}": root / name for name in DICTIONARY_FILES}
+    data_paths = {f"gdt_localizer/{name}": root / name for name in dictionary_files}
+    data_paths[CATALOG_FILE] = root / CATALOG_FILE
+    data_paths["gdt_localizer/dictionaries/platform-sources.json"] = root / "dictionaries/platform-sources.json"
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
         safe_paths = [_safe_member_path(name) for name in names]
         for name, source in data_paths.items():
+            if not source.is_file():
+                _fail(f"source tree is missing packaged data file {source}")
             if names.count(name) != 1 or archive.read(name) != source.read_bytes():
                 _fail(f"wheel must contain exactly one matching copy of {name}")
         if not any(name.endswith((".dist-info/LICENSE", ".dist-info/licenses/LICENSE")) for name in names):
@@ -161,18 +195,23 @@ def _wheel_files(wheel: Path, expected_name: str, expected_version: str, root: P
             _fail(f"unexpected file outside package and wheel metadata: {name}")
 
 
-def _sdist_files(sdist: Path, expected_name: str, expected_version: str, root: Path) -> None:
+def _sdist_files(
+    sdist: Path, expected_name: str, expected_version: str, root: Path, dictionary_files: set[str]
+) -> None:
     expected_files = {
-        *DICTIONARY_FILES,
+        *dictionary_files,
+        CATALOG_FILE,
+        "dictionaries/platform-sources.json",
         "README.md",
         "LICENSE",
         "pyproject.toml",
         "MANIFEST.in",
         ".github/workflows/tests.yml",
-        ".github/workflows/windows-release.yml",
+        ".github/workflows/desktop-release.yml",
         *[path.relative_to(root).as_posix() for path in (root / "docs").glob("*.md") if path.is_file()],
         *[path.relative_to(root).as_posix() for path in (root / "tests").rglob("*.py") if path.is_file()],
         *[path.relative_to(root).as_posix() for path in (root / "tools").rglob("*.py") if path.is_file()],
+        *[path.relative_to(root).as_posix() for path in (root / "tools").rglob("*.cjs") if path.is_file()],
         *[path.relative_to(root).as_posix() for path in (root / "gdt_localizer").rglob("*.py") if path.is_file()],
     }
     with tarfile.open(sdist, "r:gz") as archive:
@@ -194,7 +233,7 @@ def _sdist_files(sdist: Path, expected_name: str, expected_version: str, root: P
         for required in sorted(expected_files):
             if required not in relative:
                 _fail(f"sdist is missing required source file {required}")
-        for name in DICTIONARY_FILES:
+        for name in dictionary_files:
             extracted = archive.extractfile(relative[name])
             if extracted is None or extracted.read() != (root / name).read_bytes():
                 _fail(f"sdist data mismatch for {name}")
@@ -246,19 +285,31 @@ def _smoke_install(wheel: Path, root: Path) -> None:
             if arguments[0] == "export" and "--package" not in result.stdout:
                 _fail("installed export command is missing the --package option")
 
-        import_code = (
-            "import pathlib, gdt_localizer; "
-            "module = pathlib.Path(gdt_localizer.__file__).resolve(); "
-            "prefix = pathlib.Path(__import__('sys').prefix).resolve(); "
-            "assert prefix in module.parents, (module, prefix); "
-            "from gdt_localizer import core, gui; "
-            "path = gui.find_default_dictionary('4.0.0'); "
-            "assert path and module.parent in path.resolve().parents, path; "
-            "assert len(gui.DictionaryDocument.load(path).rules) == 922; "
-            "dictionary = core.load_dictionary(path); "
-            "assert dictionary.source_version == '4.0.0' and dictionary.source_bundle_sha256; "
-            "assert sum(rule.expected_matches for rule in dictionary.rules) == 1153; print(path)"
-        )
+        import_code = """
+import hashlib
+import pathlib
+import sys
+import gdt_localizer
+from gdt_localizer import core, gui
+from gdt_localizer.release_catalog import all_release_targets
+module = pathlib.Path(gdt_localizer.__file__).resolve()
+assert pathlib.Path(sys.prefix).resolve() in module.parents, module
+targets = all_release_targets()
+assert len(targets) == 4, targets
+for target in targets:
+    path = gui.find_default_dictionary(
+        target['version'], bundle_sha256=target['source_bundle_sha256'])
+    assert path and module.parent in path.resolve().parents, path
+    assert path.name == target['dictionary'], path
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == target['sha256'], path
+    document = gui.DictionaryDocument.load(path)
+    dictionary = core.load_dictionary(path)
+    assert document.rules and dictionary.rules, path
+    assert dictionary.source_version == target['version'], path
+    assert dictionary.source_bundle_sha256 == target['source_bundle_sha256'], path
+    assert all(rule.expected_matches for rule in dictionary.rules), path
+    print(path)
+"""
         subprocess.run([str(python), "-I", "-c", import_code], cwd=temp_root, check=True)
         app = temp_root / "resources" / "app"
         app.mkdir(parents=True)
@@ -287,8 +338,9 @@ def main() -> int:
 
     if not _package_source_paths(root):
         _fail("no gdt_localizer Python source files found")
-    _wheel_files(wheels[0], expected_name, expected_version, root)
-    _sdist_files(sdists[0], expected_name, expected_version, root)
+    dictionary_files = _dictionary_files(root)
+    _wheel_files(wheels[0], expected_name, expected_version, root, dictionary_files)
+    _sdist_files(sdists[0], expected_name, expected_version, root, dictionary_files)
     _smoke_install(wheels[0], root)
     print(f"Verified {wheels[0].name} and {sdists[0].name}; installed CLI smoke checks passed.")
     return 0

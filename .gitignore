@@ -12,5 +12,11 @@ dist/
 /tmp*/
 .local/
 .local-test-tmp/
+native-build/
+native-dist/
+native-stage/
+native-output/
+native-artifacts/
+release-assets/
 # Local 3.7.1 dictionary has no verified source or data license; do not publish it.
 dictionaries/zh-CN/github-desktop-3.7.1.json

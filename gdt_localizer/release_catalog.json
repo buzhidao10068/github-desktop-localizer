@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "targets": [
+    {
+      "platform": "windows",
+      "arch": "x64",
+      "version": "4.0.0",
+      "dictionary": "github-desktop-4.0.0.json",
+      "sha256": "651e771414a3b6f2da4ecdc30fe2c275b4527e95914d4a2fb4dce6791850c38d",
+      "source_bundle_sha256": "f95a7d3cccb8a6cb3472e401f5a649194cfdda31dcb566342c1ee303cc0b425e",
+      "upstream_url": "https://github.com/desktop/desktop/releases/download/release-4.0.0/GitHubDesktop-4.0.0-x64-full.nupkg",
+      "upstream_sha256": "7b75cb617900cc0a825db979947736d58a5273f39bac5739c74b8fbfd94dc47d",
+      "upstream_format": "nupkg"
+    },
+    {
+      "platform": "macos",
+      "arch": "x64",
+      "version": "4.0.0",
+      "dictionary": "github-desktop-4.0.0-macos-x64.json",
+      "sha256": "68099ed81394389516e8ee55b72926fc73aa537b7e9c438c3347bb7ef462a93b",
+      "source_bundle_sha256": "db892801f6c515000055c3badedbb4603208a34e3f2adfea413cf81fb6618dae",
+      "upstream_url": "https://github.com/desktop/desktop/releases/download/release-4.0.0/GitHub.Desktop-x64.zip",
+      "upstream_sha256": "b5341498fe6da0ecaed274bd8d4aae8e344893b9777e7f91dbc45e810458d31e",
+      "upstream_format": "zip"
+    },
+    {
+      "platform": "macos",
+      "arch": "arm64",
+      "version": "4.0.0",
+      "dictionary": "github-desktop-4.0.0-macos-arm64.json",
+      "sha256": "07a4eec713865848d4b81106a9e7f5623da4604a0c509d507e800bad132a5ab1",
+      "source_bundle_sha256": "dfdeaad90dc1e607331b52cd8f1befb37d290dd8666d6f23f1c97b86b34a2a63",
+      "upstream_url": "https://github.com/desktop/desktop/releases/download/release-4.0.0/GitHub.Desktop-arm64.zip",
+      "upstream_sha256": "75bb26d344a6a480e02a7d8336bb59bfc8464d89fc9999515215b06186dcd3fc",
+      "upstream_format": "zip"
+    },
+    {
+      "platform": "linux",
+      "arch": "x64",
+      "version": "3.4.13-linux1",
+      "dictionary": "github-desktop-3.4.13-linux1-linux-x64.json",
+      "sha256": "b5c962170a32de78d60e40ee7114086a816a945b0d875f9c3c42cdf72d9a00d4",
+      "source_bundle_sha256": "e48e9381d2083edb11346ad623a8482558a2bdf8099f4e3d492d617baea4eb4d",
+      "upstream_url": "https://github.com/shiftkey/desktop/releases/download/release-3.4.13-linux1/GitHubDesktop-linux-amd64-3.4.13-linux1.deb",
+      "upstream_sha256": "8b5577761c7900cac2896b5fbc1d88f5aea48b6ce771437262be2a66ab38d987",
+      "upstream_format": "deb"
+    }
+  ]
+}

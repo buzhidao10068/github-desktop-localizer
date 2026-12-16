@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Callable
 from unittest import mock
 
-from gdt_localizer import core
+from gdt_localizer import core, platform_support
 from gdt_localizer.gui import (
     DictionaryDocument,
     LocalizerController,
@@ -199,35 +199,39 @@ class LocalizerControllerTests(unittest.TestCase):
 
 class DefaultDictionaryTests(unittest.TestCase):
     def test_release_requires_matching_version_bundle_and_original_dictionary(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            install = make_install(root, version="4.0.0")
-            controller = LocalizerController(release_dir=root)
-            controller.select_install(install)
-            self.assertFalse(controller.can_preview)
-            self.assertIn("打开", controller.dictionary_mismatch_reason)
-            filename = "github-desktop-4.0.0.json"
-            original = Path(__file__).resolve().parents[1] / "dictionaries" / "zh-CN" / filename
-            direct = root / filename
-            direct.write_bytes(original.read_bytes())
-            controller.select_install(install)
-            self.assertEqual(controller.dictionary_path, direct.resolve())
-            self.assertIn("应用文件摘要", controller.dictionary_mismatch_reason)
-            nested = root / "dictionaries" / "zh-CN" / filename
-            nested.parent.mkdir(parents=True)
-            unpinned = json.loads(original.read_bytes())
-            del unpinned["source_bundle_sha256"]
-            nested.write_text(json.dumps(unpinned), encoding="utf-8")
-            controller = LocalizerController(release_dir=root)
-            controller.select_install(install)
-            self.assertEqual(controller.dictionary_path, nested.resolve())
-            self.assertIn("词典摘要", controller.dictionary_mismatch_reason)
-            self.assertFalse(controller.can_preview)
-            self.assertFalse(controller.can_apply)
-            controller.select_install(make_install(root / "other"))
-            self.assertIn("仅支持", controller.dictionary_mismatch_reason)
-            with self.assertRaises(core.LocalizerError):
-                controller.begin_restore("backup")
+        project = Path(__file__).resolve().parents[1]
+        catalog = json.loads((project / "gdt_localizer" / "release_catalog.json").read_text(encoding="utf-8"))
+        for target in catalog["targets"]:
+            with self.subTest(platform=target["platform"], arch=target["arch"]), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                install = make_install(root, version=target["version"])
+                options = {"release_dir": root, "release_platform": target["platform"], "release_arch": target["arch"]}
+                controller = LocalizerController(**options)
+                controller.select_install(install)
+                self.assertFalse(controller.can_preview)
+                self.assertIn("打开", controller.dictionary_mismatch_reason)
+                filename = target["dictionary"]
+                original = project / "dictionaries" / "zh-CN" / filename
+                direct = root / filename
+                direct.write_bytes(original.read_bytes())
+                controller.select_install(install)
+                self.assertEqual(controller.dictionary_path, direct.resolve())
+                self.assertIn("应用文件摘要", controller.dictionary_mismatch_reason)
+                nested = root / "dictionaries" / "zh-CN" / filename
+                nested.parent.mkdir(parents=True)
+                unpinned = json.loads(original.read_bytes())
+                del unpinned["source_bundle_sha256"]
+                nested.write_text(json.dumps(unpinned), encoding="utf-8")
+                controller = LocalizerController(**options)
+                controller.select_install(install)
+                self.assertEqual(controller.dictionary_path, nested.resolve())
+                self.assertIn("词典摘要", controller.dictionary_mismatch_reason)
+                self.assertFalse(controller.can_preview)
+                self.assertFalse(controller.can_apply)
+                controller.select_install(make_install(root / "other"))
+                self.assertIn("仅支持", controller.dictionary_mismatch_reason)
+                with self.assertRaises(core.LocalizerError):
+                    controller.begin_restore("backup")
 
     def test_bundled_trial_loads_and_rejects_a_different_bundle(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
@@ -253,6 +257,60 @@ class DefaultDictionaryTests(unittest.TestCase):
 
             self.assertEqual(find_default_dictionary("3.7.1", dictionaries), expected)
             self.assertIsNone(find_default_dictionary("3.7", dictionaries))
+
+    def test_same_version_dictionaries_are_selected_by_the_installed_bundle(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            install = make_install(root)
+            snapshot = core.read_snapshot(install)
+            dictionaries = root / "dictionaries"
+            language_dir = dictionaries / "zh-CN"
+            language_dir.mkdir(parents=True)
+            wrong = dictionary_data()
+            wrong["source_bundle_sha256"] = "0" * 64
+            (language_dir / "github-desktop-3.7.1.json").write_text(json.dumps(wrong), encoding="utf-8")
+            matching = dictionary_data()
+            matching["source_bundle_sha256"] = snapshot.bundle_hash
+            expected = language_dir / "github-desktop-3.7.1-macos-arm64.json"
+            expected.write_text(json.dumps(matching), encoding="utf-8")
+
+            selected = find_default_dictionary(
+                snapshot.version, dictionaries, bundle_sha256=snapshot.bundle_hash
+            )
+            controller = LocalizerController(dictionaries_dir=dictionaries)
+            controller.select_install(install)
+
+            self.assertEqual(selected, expected)
+            self.assertEqual(controller.dictionary_path, expected.resolve())
+            self.assertTrue(controller.dictionary_matches_install)
+            self.assertTrue(controller.can_preview)
+            self.assertEqual(controller.preview()["total_rule_hits"], 1)
+
+    def test_preview_without_dictionary_uses_the_installed_bundle_for_selection(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            install = make_install(root)
+            snapshot = core.read_snapshot(install)
+            dictionaries = root / "dictionaries"
+            language_dir = dictionaries / "zh-CN"
+            language_dir.mkdir(parents=True)
+            for suffix, bundle_hash in (("", "0" * 64), ("-macos-x64", snapshot.bundle_hash)):
+                data = dictionary_data()
+                data["source_bundle_sha256"] = bundle_hash
+                path = language_dir / f"github-desktop-{snapshot.version}{suffix}.json"
+                path.write_text(json.dumps(data), encoding="utf-8")
+            expected = core.load_dictionary(language_dir / "github-desktop-3.7.1-macos-x64.json")
+
+            def find_local(version: str, *, bundle_sha256: str | None = None) -> Path | None:
+                return find_default_dictionary(version, dictionaries, bundle_sha256=bundle_sha256)
+
+            with mock.patch.object(core, "find_default_dictionary", side_effect=find_local) as lookup:
+                result = core.preview(install, None)
+
+            lookup.assert_called_once_with(snapshot.version, bundle_sha256=snapshot.bundle_hash)
+            self.assertEqual(result["dictionary_sha256"], expected.dictionary_sha256)
+            self.assertEqual(result["total_rule_hits"], 1)
+            self.assertEqual(result["warnings"], [])
 
     def test_save_refuses_symbolic_link_destination_before_resolving(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
@@ -310,6 +368,7 @@ class _FakeController:
     def __init__(self, dictionary: _FakeDictionary | None = None) -> None:
         self.dictionary = dictionary
         self.app_version = "3.7.1"
+        self.app_dir = Path("GitHubDesktop/resources/app")
         self.dictionary_matches_install = True
         self.can_preview = True
         self.can_apply = True
@@ -424,6 +483,41 @@ class LocalizerWindowTests(unittest.TestCase):
         self.assertTrue(window._busy)
         self.assertTrue(window._write_active)
 
+    def test_windows_apply_worker_handles_no_platform_finalization_and_keeps_backup(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            install = make_install(root)
+            before = core.read_snapshot(install)
+            dictionary_path = root / "dictionary.json"
+            dictionary_path.write_text(json.dumps(dictionary_data()), encoding="utf-8")
+            window = self.make_window()
+            window.controller = LocalizerController(backup_dir=root / "backups")
+            window.controller.select_install(install, load_default=False)
+            window.controller.open_dictionary(dictionary_path)
+            window.controller.preview()
+
+            with (
+                mock.patch("gdt_localizer.gui.messagebox.askyesno", return_value=True),
+                mock.patch.object(core, "_assert_app_stopped") as stopped,
+                mock.patch.object(platform_support.platform, "system", return_value="Windows"),
+                mock.patch.object(platform_support, "finalize_install", wraps=platform_support.finalize_install) as finalize,
+            ):
+                window._apply()
+                self.assertEqual(len(window.executor.submissions), 1)
+                outcome = window.executor.submissions[0]()
+                finalize.assert_called_once_with(before.app_dir)
+                stopped.assert_any_call(before.app_dir)
+                self.assertEqual(outcome["status"], "localized")
+                self.assertEqual(outcome["app_dir"], str(before.app_dir))
+                self.assertNotEqual(core.read_snapshot(install).bundle_hash, before.bundle_hash)
+                backup_path = Path(outcome["backup_dir"])
+                self.assertTrue((backup_path / "manifest.json").is_file())
+                for name, original in before.originals.items():
+                    self.assertEqual((backup_path / name).read_bytes(), original)
+                core.restore_backup(install, outcome["backup_id"], backup_dir=root / "backups")
+
+            self.assertEqual(core.read_snapshot(install).bundle_hash, before.bundle_hash)
+
     def test_busy_refresh_disables_target_and_dictionary_editing_controls(self) -> None:
         window = self.make_window()
         app_entry = _FakeWidget()
@@ -431,6 +525,7 @@ class LocalizerWindowTests(unittest.TestCase):
         window._busy_widgets = [(app_entry, "normal"), (install_combo, "readonly")]
         window.preview_button = _FakeWidget()
         window.apply_button = _FakeWidget()
+        window.launch_button = _FakeWidget()
         window.restore_button = _FakeWidget()
         window.export_button = _FakeWidget()
         window.detect_button = _FakeWidget()
@@ -443,12 +538,14 @@ class LocalizerWindowTests(unittest.TestCase):
 
         self.assertEqual(app_entry.states[-1], "disabled")
         self.assertEqual(install_combo.states[-1], "disabled")
+        self.assertEqual(window.launch_button.states[-1], "disabled")
 
         window._busy = False
         window._refresh_controls()
 
         self.assertEqual(app_entry.states[-1], "normal")
         self.assertEqual(install_combo.states[-1], "readonly")
+        self.assertEqual(window.launch_button.states[-1], "normal")
 
     def test_enter_or_button_uses_the_manual_install_path(self) -> None:
         window = self.make_window()

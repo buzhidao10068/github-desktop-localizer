@@ -908,8 +908,26 @@ class LocalizerTests(unittest.TestCase):
             json.dumps({"name": "not-github-desktop", "version": "99.1.0"}), encoding="utf-8"
         )
 
-        with self.assertRaisesRegex(core.LocalizerError, 'package.json name "desktop"'):
+        with self.assertRaisesRegex(core.LocalizerError, 'official or supported community GitHub Desktop'):
             core.read_snapshot(self.app)
+
+    def test_community_package_requires_full_github_desktop_identity(self) -> None:
+        package = self.app / "package.json"
+        valid = {
+            "name": "github-desktop",
+            "productName": "GitHub Desktop",
+            "bundleID": "com.github.GitHubClient",
+            "version": "3.4.13-linux1",
+        }
+        package.write_text(json.dumps(valid), encoding="utf-8")
+        self.assertEqual(core.read_snapshot(self.app).version, "3.4.13-linux1")
+        for field in ("productName", "bundleID"):
+            with self.subTest(missing=field):
+                incomplete = dict(valid)
+                del incomplete[field]
+                package.write_text(json.dumps(incomplete), encoding="utf-8")
+                with self.assertRaisesRegex(core.LocalizerError, "supported community GitHub Desktop"):
+                    core.read_snapshot(self.app)
 
     def test_posix_process_check_uses_executable_name_not_arguments(self) -> None:
         with patch.object(core.os, "name", "posix"):

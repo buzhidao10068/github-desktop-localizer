@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "github-desktop-localizer"
-version = "0.5.0"
+version = "0.6.0"
 description = "Preview, apply, export, and restore version-pinned GitHub Desktop localization files"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -31,7 +31,15 @@ packages = ["gdt_localizer", "gdt_localizer.dictionaries"]
 package-dir = { "gdt_localizer.dictionaries" = "dictionaries" }
 
 [tool.setuptools.package-data]
+"gdt_localizer" = ["release_catalog.json"]
 "gdt_localizer.dictionaries" = [
+  "platform-sources.json",
   "zh-CN/github-desktop-4.0.0.json",
   "zh-CN/github-desktop-4.0.0.provenance.md",
+  "zh-CN/github-desktop-4.0.0-macos-x64.json",
+  "zh-CN/github-desktop-4.0.0-macos-x64.provenance.md",
+  "zh-CN/github-desktop-4.0.0-macos-arm64.json",
+  "zh-CN/github-desktop-4.0.0-macos-arm64.provenance.md",
+  "zh-CN/github-desktop-3.4.13-linux1-linux-x64.json",
+  "zh-CN/github-desktop-3.4.13-linux1-linux-x64.provenance.md",
 ]
