@@ -2,6 +2,8 @@
 
 给 GitHub Desktop 的部分菜单和界面加上简体中文，应用前自动备份，支持恢复。
 
+当前发行版为 **v4.0.0**，版本号与 [GitHub Desktop 官方发布记录](https://desktop.github.com/release-notes/)的正式版保持一致。Windows 和 macOS 适配官方 4.0.0；Linux 的社区版适配版本单独列于下表。
+
 ## 下载
 
 打开 [最新 Release](https://github.com/buzhidao10068/github-desktop-localizer/releases/latest)，按系统下载：
