@@ -25,18 +25,26 @@ from gdt_localizer import core  # noqa: E402
 
 SOURCES = [
     {
-        "platform": "macos", "arch": "x64", "version": "4.0.0",
-        "dictionary": "github-desktop-4.0.0-macos-x64.json",
-        "upstream_url": "https://github.com/desktop/desktop/releases/download/release-4.0.0/GitHub.Desktop-x64.zip",
-        "upstream_sha256": "b5341498fe6da0ecaed274bd8d4aae8e344893b9777e7f91dbc45e810458d31e",
+        "platform": "windows", "arch": "x64", "version": "4.0.1",
+        "dictionary": "github-desktop-4.0.1.json",
+        "upstream_url": "https://desktop.githubusercontent.com/releases/4.0.1-53be01da/GitHubDesktop-4.0.1-x64-full.nupkg",
+        "upstream_sha256": "358b7fd6fbb3733996b0bddf96e54b42e4bacc9d21d9de31dd8afa1851d660b3",
+        "upstream_format": "nupkg", "download_name": "windows-x64.nupkg",
+        "app_prefix": "lib/net45/resources/app/",
+    },
+    {
+        "platform": "macos", "arch": "x64", "version": "4.0.1",
+        "dictionary": "github-desktop-4.0.1-macos-x64.json",
+        "upstream_url": "https://desktop.githubusercontent.com/releases/4.0.1-53be01da/GitHubDesktop-x64.zip",
+        "upstream_sha256": "9162e0ff091ce15fd5279c3ef30880b49b0e0aa18207eb552aba3d8411f4d8b2",
         "upstream_format": "zip", "download_name": "macos-x64.zip",
         "app_prefix": "GitHub Desktop.app/Contents/Resources/app/",
     },
     {
-        "platform": "macos", "arch": "arm64", "version": "4.0.0",
-        "dictionary": "github-desktop-4.0.0-macos-arm64.json",
-        "upstream_url": "https://github.com/desktop/desktop/releases/download/release-4.0.0/GitHub.Desktop-arm64.zip",
-        "upstream_sha256": "75bb26d344a6a480e02a7d8336bb59bfc8464d89fc9999515215b06186dcd3fc",
+        "platform": "macos", "arch": "arm64", "version": "4.0.1",
+        "dictionary": "github-desktop-4.0.1-macos-arm64.json",
+        "upstream_url": "https://desktop.githubusercontent.com/releases/4.0.1-53be01da/GitHubDesktop-arm64.zip",
+        "upstream_sha256": "4c1540be04b815376fafdb5680c2d3a6085b8ef469ee8050510b200db2a080ce",
         "upstream_format": "zip", "download_name": "macos-arm64.zip",
         "app_prefix": "GitHub Desktop.app/Contents/Resources/app/",
     },
@@ -85,7 +93,7 @@ def deb_data(path: Path) -> bytes:
 def extract_app(package: Path, metadata: dict, destination: Path) -> None:
     destination.mkdir(parents=True, exist_ok=True)
     wanted = {"package.json", *core.APP_FILES}
-    if metadata["upstream_format"] == "zip":
+    if metadata["upstream_format"] in {"zip", "nupkg"}:
         with zipfile.ZipFile(package) as archive:
             for name in wanted:
                 raw = archive.read(metadata["app_prefix"] + name)
@@ -167,7 +175,16 @@ def main() -> None:
     parser.add_argument("--work", type=Path, default=ROOT / ".local" / "platform-dictionaries")
     args = parser.parse_args()
     base = json.loads((ROOT / "dictionaries" / "zh-CN" / "github-desktop-4.0.0.json").read_text(encoding="utf-8-sig"))
-    results = [derive(source, args.downloads, args.work, base) for source in SOURCES]
+    results = []
+    for source in SOURCES:
+        package = args.downloads / source["download_name"]
+        if package.is_file():
+            results.append(derive(source, args.downloads, args.work, base))
+        elif source["platform"] == "linux":
+            previous = json.loads((ROOT / "dictionaries" / "platform-sources.json").read_text(encoding="utf-8"))
+            results.extend(item for item in previous["sources"] if item["platform"] == "linux")
+        else:
+            raise FileNotFoundError(package)
     output = ROOT / "dictionaries" / "platform-sources.json"
     output.write_bytes((json.dumps({"schema_version": 1, "sources": results}, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     print(output.read_text(encoding="utf-8"))

@@ -2,7 +2,7 @@
 
 给 GitHub Desktop 的部分菜单和界面加上简体中文，应用前自动备份，支持恢复。
 
-当前发行版为 **v4.0.0**，版本号与 [GitHub Desktop 官方发布记录](https://desktop.github.com/release-notes/)的正式版保持一致。Windows 和 macOS 适配官方 4.0.0；Linux 的社区版适配版本单独列于下表。
+当前发行版为 **v4.0.1**，版本号与 [GitHub Desktop 官方发布记录](https://desktop.github.com/release-notes/)的正式版保持一致。Windows 和 macOS 适配官方 4.0.1；Linux 的社区版适配版本单独列于下表。
 
 ## 下载
 
@@ -10,9 +10,9 @@
 
 | 系统 | 下载文件 | 对应的 GitHub Desktop |
 | --- | --- | --- |
-| Windows x64 | `GitHubDesktopLocalizer.exe` | 官方版 **4.0.0** |
-| macOS Intel | `GitHubDesktopLocalizer-macos-x64.zip` | 官方版 **4.0.0 x64** |
-| macOS Apple Silicon | `GitHubDesktopLocalizer-macos-arm64.zip` | 官方版 **4.0.0 arm64** |
+| Windows x64 | `GitHubDesktopLocalizer.exe` | 官方版 **4.0.1** |
+| macOS Intel | `GitHubDesktopLocalizer-macos-x64.zip` | 官方版 **4.0.1 x64** |
+| macOS Apple Silicon | `GitHubDesktopLocalizer-macos-arm64.zip` | 官方版 **4.0.1 arm64** |
 | Linux x64 | `GitHubDesktopLocalizer-linux-x64.tar.gz` | [shiftkey 社区版](https://github.com/shiftkey/desktop/releases/tag/release-3.4.13-linux1) **3.4.13-linux1** |
 
 **程序内已带词典，不用安装 Python，也不用另外下载 JSON。** Release 里同时提供独立 JSON，供单独保存或手动选择；请保留文件原名。macOS 和 Linux 下载后先解压。
@@ -24,7 +24,7 @@
 3. 选中 GitHub Desktop，点 **“生成只读预览”**。确认没有警告后，点 **“应用词典…”** 并确认。
 4. 完成后点 **“打开汉化版”**。
 
-没找到应用时，点“选择目录…”。Windows 选择 `app-4.0.0` 安装目录；macOS 选择 `GitHub Desktop.app`；Linux 选择包含 `github-desktop` 可执行文件的安装目录。词典会自动载入；提示不匹配时，请核对上表中的版本和架构。
+没找到应用时，点“选择目录…”。Windows 选择 `app-4.0.1` 安装目录；macOS 选择 `GitHub Desktop.app`；Linux 选择包含 `github-desktop` 可执行文件的安装目录。词典会自动载入；提示不匹配时，请核对上表中的版本和架构。
 
 Windows 修改原安装中的两个 JS 文件。macOS 和 Linux 会自动创建用户自己的汉化副本，保留原安装；以后请通过 **“打开汉化版”** 启动。macOS 副本位于 `~/Applications/GitHub Desktop Localized/`；Linux 副本位于 `~/.local/share/github-desktop-localizer/apps/`，并创建应用菜单入口。
 

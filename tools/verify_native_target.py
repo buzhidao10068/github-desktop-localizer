@@ -40,7 +40,7 @@ def file_hash(path: Path) -> str:
 
 def download(target: dict, destination: Path) -> None:
     url = target["upstream_url"]
-    if not url.startswith("https://github.com/"):
+    if not (url.startswith("https://github.com/") or url.startswith("https://desktop.githubusercontent.com/")):
         raise RuntimeError(f"Unexpected upstream source URL: {url}")
     request = urllib.request.Request(url, headers={"User-Agent": "GitHubDesktopLocalizer-CI"})
     with urllib.request.urlopen(request, timeout=120) as response, destination.open("wb") as stream:

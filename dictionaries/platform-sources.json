@@ -2,52 +2,77 @@
   "schema_version": 1,
   "sources": [
     {
+      "platform": "windows",
+      "arch": "x64",
+      "version": "4.0.1",
+      "dictionary": "github-desktop-4.0.1.json",
+      "upstream_url": "https://desktop.githubusercontent.com/releases/4.0.1-53be01da/GitHubDesktop-4.0.1-x64-full.nupkg",
+      "upstream_sha256": "358b7fd6fbb3733996b0bddf96e54b42e4bacc9d21d9de31dd8afa1851d660b3",
+      "upstream_format": "nupkg",
+      "download_name": "windows-x64.nupkg",
+      "app_prefix": "lib/net45/resources/app/",
+      "sha256": "a682ccf32912ab893e6b5c27e2d9916bdb2e24c1ed26c08c3af3fae0bf10997d",
+      "source_bundle_sha256": "2bfd337506dbb5ee9196cf794f79a71138f569fc53e45677ba9951d96d909fe0",
+      "rules": 919,
+      "total_rule_hits": 1150,
+      "file_hashes": {
+        "main.js": {
+          "original": "ed7b5643a4c802c666e4cadbed4751ef7d57b846b6da2df70d35cbd52c4aa15d",
+          "localized": "c40dfce0c9e8574a469b71b3d7099a876d96972560faff30138f7b3af255363e"
+        },
+        "renderer.js": {
+          "original": "df3eb963fd15715825a73f28309f16f559885dba9c1400c80b7baffaa4884bff",
+          "localized": "6a0c2775e20ba21589221193acf2aee75b48efa0b92be818ce5f4edec0051925"
+        }
+      }
+    },
+    {
       "platform": "macos",
       "arch": "x64",
-      "version": "4.0.0",
-      "dictionary": "github-desktop-4.0.0-macos-x64.json",
-      "upstream_url": "https://github.com/desktop/desktop/releases/download/release-4.0.0/GitHub.Desktop-x64.zip",
-      "upstream_sha256": "b5341498fe6da0ecaed274bd8d4aae8e344893b9777e7f91dbc45e810458d31e",
+      "version": "4.0.1",
+      "dictionary": "github-desktop-4.0.1-macos-x64.json",
+      "upstream_url": "https://desktop.githubusercontent.com/releases/4.0.1-53be01da/GitHubDesktop-x64.zip",
+      "upstream_sha256": "9162e0ff091ce15fd5279c3ef30880b49b0e0aa18207eb552aba3d8411f4d8b2",
       "upstream_format": "zip",
       "download_name": "macos-x64.zip",
       "app_prefix": "GitHub Desktop.app/Contents/Resources/app/",
-      "sha256": "68099ed81394389516e8ee55b72926fc73aa537b7e9c438c3347bb7ef462a93b",
-      "source_bundle_sha256": "db892801f6c515000055c3badedbb4603208a34e3f2adfea413cf81fb6618dae",
+      "sha256": "ac93e023024146904ea59c80a8eb2cf502437cc38cd89bb6852e77d21f070b86",
+      "source_bundle_sha256": "9588ba9dcd682d2cade6c6a173e2cbbaed42a8f13bab42bad7f073f843b99edd",
       "rules": 667,
       "total_rule_hits": 844,
       "file_hashes": {
         "main.js": {
-          "original": "4c283052a236cc77038e26cda6d0756dd526fb041f0344464c904368a2d97c5b",
-          "localized": "3171874874710ab75e3a1ce0aa7afcb2a9af7845d319e92734e94c96f7b1901a"
+          "original": "4c96b4bb1d2667b65d2a8570a7777e6ad0c412413eca683cfa85de8ff1d1ed53",
+          "localized": "88dc26fa45d1e672d296530883005f1ece969af1405ef55de01708eff0592a6a"
         },
         "renderer.js": {
-          "original": "ab4cc3d2145682cd2e4896c42a6c3333749e2a50fb382e44879228b6165ab189",
-          "localized": "af84fe2b9e4613cb42d2b68a40c83ab058433f1add0de42bb22fed40ee5bf983"
+          "original": "9b64a7ed9ff35708f4fbaf8d89ef088834945610e9acb2375702196593185911",
+          "localized": "53141cd65c3b3c8ded7299c3106c54b0ca6776a4382e9271c97beee2e1955427"
         }
       }
     },
     {
       "platform": "macos",
       "arch": "arm64",
-      "version": "4.0.0",
-      "dictionary": "github-desktop-4.0.0-macos-arm64.json",
-      "upstream_url": "https://github.com/desktop/desktop/releases/download/release-4.0.0/GitHub.Desktop-arm64.zip",
-      "upstream_sha256": "75bb26d344a6a480e02a7d8336bb59bfc8464d89fc9999515215b06186dcd3fc",
+      "version": "4.0.1",
+      "dictionary": "github-desktop-4.0.1-macos-arm64.json",
+      "upstream_url": "https://desktop.githubusercontent.com/releases/4.0.1-53be01da/GitHubDesktop-arm64.zip",
+      "upstream_sha256": "4c1540be04b815376fafdb5680c2d3a6085b8ef469ee8050510b200db2a080ce",
       "upstream_format": "zip",
       "download_name": "macos-arm64.zip",
       "app_prefix": "GitHub Desktop.app/Contents/Resources/app/",
-      "sha256": "07a4eec713865848d4b81106a9e7f5623da4604a0c509d507e800bad132a5ab1",
-      "source_bundle_sha256": "dfdeaad90dc1e607331b52cd8f1befb37d290dd8666d6f23f1c97b86b34a2a63",
+      "sha256": "795bb50b87caeedaef4ca4833a864a9efb84ad8b627bbd6b1fa8652bdef6cd1b",
+      "source_bundle_sha256": "446a879bd039b2ec84dc9b0794ba6264f62a7744053d96536f8286e6269b31a4",
       "rules": 667,
       "total_rule_hits": 844,
       "file_hashes": {
         "main.js": {
-          "original": "4c283052a236cc77038e26cda6d0756dd526fb041f0344464c904368a2d97c5b",
-          "localized": "3171874874710ab75e3a1ce0aa7afcb2a9af7845d319e92734e94c96f7b1901a"
+          "original": "4c96b4bb1d2667b65d2a8570a7777e6ad0c412413eca683cfa85de8ff1d1ed53",
+          "localized": "88dc26fa45d1e672d296530883005f1ece969af1405ef55de01708eff0592a6a"
         },
         "renderer.js": {
-          "original": "e495c85767d5aa59f324fca0b1b72ea06b4e06598a7e0c273a9d6fab222a4eaa",
-          "localized": "321cc9543c040168543a8a114ceb6a72f434180282567cae43dcbd322ace6ea4"
+          "original": "4e5b0ed16e2d62b2e820e6cc01149e8a6ca600e9878d9febd8f3e2ac72c5f68f",
+          "localized": "183ca07f9d8f6cb76b6dac3054a646df0ad06a4c69deacf8a62207b6232c4259"
         }
       }
     },

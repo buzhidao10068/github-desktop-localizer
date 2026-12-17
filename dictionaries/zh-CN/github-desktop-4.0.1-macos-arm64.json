@@ -1,0 +1,5347 @@
+{
+  "schema_version": 1,
+  "target_app": "GitHub Desktop",
+  "source_version": "4.0.1",
+  "source_bundle_sha256": "446a879bd039b2ec84dc9b0794ba6264f62a7744053d96536f8286e6269b31a4",
+  "rules": [
+    {
+      "id": "menu-027",
+      "file": "main.js",
+      "source": "\"Hide\"",
+      "replacement": "\"隐藏\"",
+      "expected_matches": 1,
+      "group": "主菜单"
+    },
+    {
+      "id": "menu-028",
+      "file": "main.js",
+      "source": "\"Show\"",
+      "replacement": "\"显示\"",
+      "expected_matches": 1,
+      "group": "主菜单"
+    },
+    {
+      "id": "menu-036",
+      "file": "main.js",
+      "source": "\"&Reload\"",
+      "replacement": "\"重新加载(&R)\"",
+      "expected_matches": 1,
+      "group": "主菜单"
+    },
+    {
+      "id": "menu-068",
+      "file": "main.js",
+      "source": "\"Show User Guides\"",
+      "replacement": "\"查看用户指南\"",
+      "expected_matches": 1,
+      "group": "主菜单"
+    },
+    {
+      "id": "repo-001",
+      "file": "renderer.js",
+      "source": "\"Input cleared\"",
+      "replacement": "\"已清空输入内容\"",
+      "expected_matches": 1,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-002",
+      "file": "renderer.js",
+      "source": "\"Filter\"",
+      "replacement": "\"筛选\"",
+      "expected_matches": 3,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-003",
+      "file": "renderer.js",
+      "source": "\"just now\"",
+      "replacement": "\"刚刚\"",
+      "expected_matches": 1,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-004",
+      "file": "renderer.js",
+      "source": "\"Undo is disabled while the repository is being updated\"",
+      "replacement": "\"仓库更新期间无法撤销\"",
+      "expected_matches": 1,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-005",
+      "file": "renderer.js",
+      "source": "\"Undo commit\"",
+      "replacement": "\"撤销提交\"",
+      "expected_matches": 2,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-006",
+      "file": "renderer.js",
+      "source": "\"Undo\"",
+      "replacement": "\"撤销\"",
+      "expected_matches": 3,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-007",
+      "file": "renderer.js",
+      "source": "\"Unknown user\"",
+      "replacement": "\"未知用户\"",
+      "expected_matches": 4,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-008",
+      "file": "renderer.js",
+      "source": "\"Avatar for unknown user\"",
+      "replacement": "\"未知用户的头像\"",
+      "expected_matches": 1,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-009",
+      "file": "renderer.js",
+      "source": "\"Search for user\"",
+      "replacement": "\"搜索用户\"",
+      "expected_matches": 1,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-010",
+      "file": "renderer.js",
+      "source": "\"press backspace or delete to remove\"",
+      "replacement": "\"按退格键或 Delete 键移除\"",
+      "expected_matches": 1,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-011",
+      "file": "renderer.js",
+      "source": "\"user not found\"",
+      "replacement": "\"未找到用户\"",
+      "expected_matches": 1,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-012",
+      "file": "renderer.js",
+      "source": "\"Co-Authors \"",
+      "replacement": "\"共同作者\"",
+      "expected_matches": 1,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-013",
+      "file": "renderer.js",
+      "source": "\"Close\"",
+      "replacement": "\"关闭\"",
+      "expected_matches": 15,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-014",
+      "file": "renderer.js",
+      "source": "\"Ok\"",
+      "replacement": "\"确定\"",
+      "expected_matches": 2,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-015",
+      "file": "renderer.js",
+      "source": "\"Cancel\"",
+      "replacement": "\"取消\"",
+      "expected_matches": 8,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-016",
+      "file": "renderer.js",
+      "source": "\"Ignore\"",
+      "replacement": "\"忽略\"",
+      "expected_matches": 2,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-017",
+      "file": "renderer.js",
+      "source": "\"Learn more\"",
+      "replacement": "\"了解更多\"",
+      "expected_matches": 1,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-018",
+      "file": "renderer.js",
+      "source": "\"Name\"",
+      "replacement": "\"名称\"",
+      "expected_matches": 11,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-019",
+      "file": "renderer.js",
+      "source": "\"Email\"",
+      "replacement": "\"电子邮箱\"",
+      "expected_matches": 6,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-020",
+      "file": "renderer.js",
+      "source": "\"Save\"",
+      "replacement": "\"保存\"",
+      "expected_matches": 5,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-021",
+      "file": "renderer.js",
+      "source": "\"Warning:\"",
+      "replacement": "\"警告：\"",
+      "expected_matches": 2,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-022",
+      "file": "renderer.js",
+      "source": "\"Hang on…\"",
+      "replacement": "\"请稍候…\"",
+      "expected_matches": 3,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-023",
+      "file": "renderer.js",
+      "source": "\"Dismiss\"",
+      "replacement": "\"关闭\"",
+      "expected_matches": 4,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-024",
+      "file": "renderer.js",
+      "source": "\"Yes\"",
+      "replacement": "\"是\"",
+      "expected_matches": 4,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-025",
+      "file": "renderer.js",
+      "source": "\"Copy\"",
+      "replacement": "\"复制\"",
+      "expected_matches": 1,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-026",
+      "file": "renderer.js",
+      "source": "\"Select all\"",
+      "replacement": "\"全选\"",
+      "expected_matches": 1,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-027",
+      "file": "renderer.js",
+      "source": "\"Continue\"",
+      "replacement": "\"继续\"",
+      "expected_matches": 5,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-028",
+      "file": "renderer.js",
+      "source": "okButtonText:\"Delete\"",
+      "replacement": "okButtonText:\"删除\"",
+      "expected_matches": 4,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-029",
+      "file": "renderer.js",
+      "source": "cancelButtonText:\"No\"",
+      "replacement": "cancelButtonText:\"否\"",
+      "expected_matches": 4,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-030",
+      "file": "renderer.js",
+      "source": "label:\"Account\"",
+      "replacement": "label:\"账号\"",
+      "expected_matches": 4,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-031",
+      "file": "renderer.js",
+      "source": "label:\"Password\"",
+      "replacement": "label:\"密码\"",
+      "expected_matches": 1,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-032",
+      "file": "renderer.js",
+      "source": "label:\"Path\"",
+      "replacement": "label:\"路径\"",
+      "expected_matches": 2,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-033",
+      "file": "renderer.js",
+      "source": "\"aria-label\":\"Clear\"",
+      "replacement": "\"aria-label\":\"清除\"",
+      "expected_matches": 1,
+      "group": "常用操作"
+    },
+    {
+      "id": "repo-035",
+      "file": "renderer.js",
+      "source": "ButtonKeyDown},\"Add\"",
+      "replacement": "ButtonKeyDown},\"添加\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-036",
+      "file": "renderer.js",
+      "source": "\"There are uncommitted changes in this repository\"",
+      "replacement": "\"此仓库有未提交的更改\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-039",
+      "file": "renderer.js",
+      "source": "\"View on GitHub\"",
+      "replacement": "\"在 GitHub 上查看\"",
+      "expected_matches": 6,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-040",
+      "file": "renderer.js",
+      "source": "\"Remove…\"",
+      "replacement": "\"移除…\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-041",
+      "file": "renderer.js",
+      "source": ":\"Remove\",action:",
+      "replacement": ":\"移除\",action:",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-042",
+      "file": "renderer.js",
+      "source": "okButtonText:\"Remove\"",
+      "replacement": "okButtonText:\"移除\"",
+      "expected_matches": 2,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-043",
+      "file": "renderer.js",
+      "source": "this.remove},\"Remove\"",
+      "replacement": "this.remove},\"移除\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-044",
+      "file": "renderer.js",
+      "source": "\"Create\"",
+      "replacement": "\"创建\"",
+      "expected_matches": 2,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-045",
+      "file": "renderer.js",
+      "source": "\"Change\"",
+      "replacement": "\"修改\"",
+      "expected_matches": 2,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-051",
+      "file": "renderer.js",
+      "source": "\"There are uncommitted changes in this repository.\"",
+      "replacement": "\"此仓库有未提交的更改。\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-052",
+      "file": "renderer.js",
+      "source": "\"Full Name: \"",
+      "replacement": "\"全名：\"",
+      "expected_matches": 2,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-053",
+      "file": "renderer.js",
+      "source": "\"Path: \"",
+      "replacement": "\"路径：\"",
+      "expected_matches": 2,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-054",
+      "file": "renderer.js",
+      "source": "\"Unassociated\"",
+      "replacement": "\"未关联\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-055",
+      "file": "renderer.js",
+      "source": "\"Recent\"",
+      "replacement": "\"最近使用\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-056",
+      "file": "renderer.js",
+      "source": "\"Sorry, I can't find that repository\"",
+      "replacement": "\"找不到该仓库\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-060",
+      "file": "renderer.js",
+      "source": "\"View all rulesets for this branch.\"",
+      "replacement": "\"查看此分支的所有规则集。\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-061",
+      "file": "renderer.js",
+      "source": "\"View commit author information\"",
+      "replacement": "\"查看提交作者信息\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-062",
+      "file": "renderer.js",
+      "source": "\"Commit may be misattributed. View warning.\"",
+      "replacement": "\"提交可能归属有误。查看警告。\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-063",
+      "file": "renderer.js",
+      "source": "\"Email address is disallowed. View warning.\"",
+      "replacement": "\"不允许使用此邮箱地址。查看警告。\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-065",
+      "file": "renderer.js",
+      "source": "\"repository settings\"",
+      "replacement": "\"仓库设置\"",
+      "expected_matches": 3,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-068",
+      "file": "renderer.js",
+      "source": "\"Your Account Emails\"",
+      "replacement": "\"你的账号邮箱\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-070",
+      "file": "renderer.js",
+      "source": "\"Learn more about commit attribution\"",
+      "replacement": "\"了解提交归属\"",
+      "expected_matches": 2,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-071",
+      "file": "renderer.js",
+      "source": "\"This account is signed out. GitHub Desktop continues using the saved identity. Sign in to check whether this email is attributed to this account on GitHub.\"",
+      "replacement": "\"此账号已退出登录。GitHub Desktop 会继续使用已保存的身份。请登录以检查 GitHub 是否将此邮箱关联到了该账号。\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-072",
+      "file": "renderer.js",
+      "source": "\"This commit will be misattributed\"",
+      "replacement": "\"此提交将归属到错误的账号\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-073",
+      "file": "renderer.js",
+      "source": "\"This email address is disallowed\"",
+      "replacement": "\"不允许使用此邮箱地址\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-074",
+      "file": "renderer.js",
+      "source": "\"Remote URL\"",
+      "replacement": "\"远程仓库地址\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-075",
+      "file": "renderer.js",
+      "source": "\"Learn more about gitignore files\"",
+      "replacement": "\"了解 gitignore 文件\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-076",
+      "file": "renderer.js",
+      "source": "\"Ignored files\"",
+      "replacement": "\"忽略的文件\"",
+      "expected_matches": 2,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-077",
+      "file": "renderer.js",
+      "source": "\"Publish\"",
+      "replacement": "\"发布\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-078",
+      "file": "renderer.js",
+      "source": "\"Learn more about remote repositories.\"",
+      "replacement": "\"了解远程仓库。\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-079",
+      "file": "renderer.js",
+      "source": "\"To contribute to the parent repository\"",
+      "replacement": "\"向原仓库贡献代码\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-080",
+      "file": "renderer.js",
+      "source": "\"For my own purposes\"",
+      "replacement": "\"供自己使用\"",
+      "expected_matches": 2,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-081",
+      "file": "renderer.js",
+      "source": "\"I'll be using this fork…\"",
+      "replacement": "\"我使用此派生仓库的目的是…\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-082",
+      "file": "renderer.js",
+      "source": "\"Learn more.\"",
+      "replacement": "\"了解更多。\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-083",
+      "file": "renderer.js",
+      "source": "\"Use my global Git config\"",
+      "replacement": "\"使用全局 Git 配置\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-084",
+      "file": "renderer.js",
+      "source": "\"Use a local Git config\"",
+      "replacement": "\"使用本地 Git 配置\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-085",
+      "file": "renderer.js",
+      "source": "\"GitHub Desktop manages this repository's commit identity\"",
+      "replacement": "\"由 GitHub Desktop 管理此仓库的提交身份\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-086",
+      "file": "renderer.js",
+      "source": "\"Sign in to this repository's account once to initialize its commit identity.\"",
+      "replacement": "\"请先登录此仓库关联的账号，以初始化提交身份。\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-087",
+      "file": "renderer.js",
+      "source": "\"For this repository I wish to\"",
+      "replacement": "\"对于此仓库，我希望\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-091",
+      "file": "renderer.js",
+      "source": "\"None (unassigned)\"",
+      "replacement": "\"无（未分配）\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-092",
+      "file": "renderer.js",
+      "source": "\" This also selects the commit identity used by GitHub Desktop.\"",
+      "replacement": "\"这也会选定 GitHub Desktop 使用的提交身份。\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-093",
+      "file": "renderer.js",
+      "source": "\" This does not change your Git author name or email.\"",
+      "replacement": "\"这不会更改你的 Git 作者姓名或邮箱。\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-094",
+      "file": "renderer.js",
+      "source": "Ye.E80}),\"Remote\"",
+      "replacement": "Ye.E80}),\"远程仓库\"",
+      "expected_matches": 1,
+      "group": "仓库列表与设置"
+    },
+    {
+      "id": "repo-095",
+      "file": "renderer.js",
+      "source": "\"Last fetched \"",
+      "replacement": "\"上次获取：\"",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-096",
+      "file": "renderer.js",
+      "source": "\"Never fetched\"",
+      "replacement": "\"从未获取\"",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-097",
+      "file": "renderer.js",
+      "source": "\"Pull, push, or fetch\"",
+      "replacement": "\"拉取、推送或获取\"",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-098",
+      "file": "renderer.js",
+      "source": "\"Push, pull, fetch options\"",
+      "replacement": "\"推送、拉取和获取选项\"",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-099",
+      "file": "renderer.js",
+      "source": "\"Local commit run\"",
+      "replacement": "\"正在本地提交\"",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-100",
+      "file": "renderer.js",
+      "source": "\"Finish or cancel before syncing\"",
+      "replacement": "\"完成或取消后再同步\"",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-101",
+      "file": "renderer.js",
+      "source": "\"Publish repository\"",
+      "replacement": "\"发布仓库\"",
+      "expected_matches": 2,
+      "group": "同步"
+    },
+    {
+      "id": "repo-102",
+      "file": "renderer.js",
+      "source": "\"Publish this repository to GitHub\"",
+      "replacement": "\"将此仓库发布到 GitHub\"",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-103",
+      "file": "renderer.js",
+      "source": "\"Rebase in progress\"",
+      "replacement": "\"正在变基\"",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-104",
+      "file": "renderer.js",
+      "source": "\"Cannot publish detached HEAD\"",
+      "replacement": "\"HEAD 处于分离状态，无法发布\"",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-105",
+      "file": "renderer.js",
+      "source": "\"Publish branch\"",
+      "replacement": "\"发布分支\"",
+      "expected_matches": 3,
+      "group": "同步"
+    },
+    {
+      "id": "repo-106",
+      "file": "renderer.js",
+      "source": "\"Publish this branch to GitHub\"",
+      "replacement": "\"将此分支发布到 GitHub\"",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-107",
+      "file": "renderer.js",
+      "source": "\"Publish this branch to the remote\"",
+      "replacement": "\"将此分支发布到远程仓库\"",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-108",
+      "file": "renderer.js",
+      "source": "\"Your branch must be published before opening a pull request.\"",
+      "replacement": "\"必须先发布分支，才能创建拉取请求。\"",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-113",
+      "file": "renderer.js",
+      "source": "`Fetch ${t}`",
+      "replacement": "`获取 ${t}`",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-114",
+      "file": "renderer.js",
+      "source": "`Fetch the latest changes from ${t}`",
+      "replacement": "`从 ${t} 获取最新更改`",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-115",
+      "file": "renderer.js",
+      "source": "`Force push ${t}`",
+      "replacement": "`强制推送到 ${t}`",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-116",
+      "file": "renderer.js",
+      "source": "`Fetch ${e}`",
+      "replacement": "`获取 ${e}`",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-117",
+      "file": "renderer.js",
+      "source": "`Pull ${e} with rebase`",
+      "replacement": "`从 ${e} 拉取并变基`",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-118",
+      "file": "renderer.js",
+      "source": "`Pull ${e}`",
+      "replacement": "`从 ${e} 拉取`",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-119",
+      "file": "renderer.js",
+      "source": "`Push ${e}`",
+      "replacement": "`推送到 ${e}`",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-120",
+      "file": "renderer.js",
+      "source": "`Force push ${e}`",
+      "replacement": "`强制推送到 ${e}`",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-121",
+      "file": "renderer.js",
+      "source": "`Pull ${t.name}`",
+      "replacement": "`从 ${t.name} 拉取`",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-122",
+      "file": "renderer.js",
+      "source": "`Push ${t.name}`",
+      "replacement": "`推送到 ${t.name}`",
+      "expected_matches": 1,
+      "group": "同步"
+    },
+    {
+      "id": "repo-123",
+      "file": "renderer.js",
+      "source": "\"branches-tab\"},\"Branches\"",
+      "replacement": "\"branches-tab\"},\"分支\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-124",
+      "file": "renderer.js",
+      "source": "\"Sorry, I can't find that branch\"",
+      "replacement": "\"找不到该分支\"",
+      "expected_matches": 2,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-125",
+      "file": "renderer.js",
+      "source": "\"Do you want to create a new branch instead?\"",
+      "replacement": "\"要改为创建新分支吗？\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-127",
+      "file": "renderer.js",
+      "source": "\"Rename…\"",
+      "replacement": "\"重命名…\"",
+      "expected_matches": 2,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-129",
+      "file": "renderer.js",
+      "source": "\"View Branch on GitHub\"",
+      "replacement": "\"在 GitHub 上查看分支\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-130",
+      "file": "renderer.js",
+      "source": "\"View Pull Request on GitHub\"",
+      "replacement": "\"在 GitHub 上查看拉取请求\"",
+      "expected_matches": 2,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-132",
+      "file": "renderer.js",
+      "source": "\"Delete…\"",
+      "replacement": "\"删除…\"",
+      "expected_matches": 2,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-133",
+      "file": "renderer.js",
+      "source": "\"Last Modified: \"",
+      "replacement": "\"上次修改：\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-134",
+      "file": "renderer.js",
+      "source": "\"Default branch\"",
+      "replacement": "\"默认分支\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-138",
+      "file": "renderer.js",
+      "source": "\"Sorry, I can't find that pull request!\"",
+      "replacement": "\"找不到该拉取请求\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-139",
+      "file": "renderer.js",
+      "source": "\"Hang tight\"",
+      "replacement": "\"请稍候\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-140",
+      "file": "renderer.js",
+      "source": "\"You're all set!\"",
+      "replacement": "\"一切就绪！\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-141",
+      "file": "renderer.js",
+      "source": "\"Loading pull requests as fast as I can!\"",
+      "replacement": "\"正在加载拉取请求…\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-142",
+      "file": "renderer.js",
+      "source": "\"create a new branch\"",
+      "replacement": "\"创建新分支\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-143",
+      "file": "renderer.js",
+      "source": "\"create a pull request\"",
+      "replacement": "\"创建拉取请求\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-144",
+      "file": "renderer.js",
+      "source": "\"Hang Tight. Loading pull requests as fast as I can!\"",
+      "replacement": "\"请稍候，正在加载拉取请求…\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-145",
+      "file": "renderer.js",
+      "source": "\"Refresh the list of pull requests\"",
+      "replacement": "\"刷新拉取请求列表\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-146",
+      "file": "renderer.js",
+      "source": "label:\"Organization\"",
+      "replacement": "label:\"组织\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-147",
+      "file": "renderer.js",
+      "source": "\"Review requested\"",
+      "replacement": "\"已请求审查\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-148",
+      "file": "renderer.js",
+      "source": "?\"Draft\":\"Open\"",
+      "replacement": "?\"草稿\":\"开放中\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-149",
+      "file": "renderer.js",
+      "source": "okButtonText:\"Open\"",
+      "replacement": "okButtonText:\"打开\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-150",
+      "file": "renderer.js",
+      "source": "\"_No description provided._\"",
+      "replacement": "\"_未提供说明。_\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-154",
+      "file": "renderer.js",
+      "source": "\"Re-run Checks\"",
+      "replacement": "\"重新运行检查\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-155",
+      "file": "renderer.js",
+      "source": "\"Stand By\"",
+      "replacement": "\"请稍候\"",
+      "expected_matches": 2,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-156",
+      "file": "renderer.js",
+      "source": "\"Check runs incoming!\"",
+      "replacement": "\"正在加载检查结果…\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-157",
+      "file": "renderer.js",
+      "source": "\"Checks Summary\"",
+      "replacement": "\"检查摘要\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-158",
+      "file": "renderer.js",
+      "source": "\"Some checks haven't completed yet\"",
+      "replacement": "\"部分检查尚未完成\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-159",
+      "file": "renderer.js",
+      "source": "\"All checks have failed\"",
+      "replacement": "\"所有检查均未通过\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-160",
+      "file": "renderer.js",
+      "source": "\"All checks have passed\"",
+      "replacement": "\"所有检查均已通过\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-161",
+      "file": "renderer.js",
+      "source": "\"Some checks were not successful\"",
+      "replacement": "\"部分检查未通过\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-163",
+      "file": "renderer.js",
+      "source": "\"Currently on a detached HEAD\"",
+      "replacement": "\"HEAD 当前处于分离状态\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-164",
+      "file": "renderer.js",
+      "source": "\"Detached HEAD\"",
+      "replacement": "\"分离的 HEAD\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-165",
+      "file": "renderer.js",
+      "source": "\"Rebasing branch\"",
+      "replacement": "\"正在变基分支\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-166",
+      "file": "renderer.js",
+      "source": "\"Current branch dropdown button\"",
+      "replacement": "\"当前分支下拉按钮\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-167",
+      "file": "renderer.js",
+      "source": "\"Name: \"",
+      "replacement": "\"名称：\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-168",
+      "file": "renderer.js",
+      "source": "\"Branch: \"",
+      "replacement": "\"分支：\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-169",
+      "file": "renderer.js",
+      "source": "\"Commit: \"",
+      "replacement": "\"提交：\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-171",
+      "file": "renderer.js",
+      "source": "\"No worktrees found\"",
+      "replacement": "\"找不到工作树\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-175",
+      "file": "renderer.js",
+      "source": "\"Current worktree dropdown button\"",
+      "replacement": "\"当前工作树下拉按钮\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "repo-176",
+      "file": "renderer.js",
+      "source": "\"Reverting…\"",
+      "replacement": "\"正在还原…\"",
+      "expected_matches": 1,
+      "group": "分支、拉取请求与工作树"
+    },
+    {
+      "id": "changes-001",
+      "file": "renderer.js",
+      "source": "\"span\",null,\"Changes\"",
+      "replacement": "\"span\",null,\"更改\"",
+      "expected_matches": 2,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-002",
+      "file": "renderer.js",
+      "source": "\"span\",null,\"History\"",
+      "replacement": "\"span\",null,\"历史记录\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-003",
+      "file": "renderer.js",
+      "source": "\"span\",null,\"Summary\"",
+      "replacement": "\"span\",null,\"摘要\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-004",
+      "file": "renderer.js",
+      "source": "showInputLabels?\"Summary\"",
+      "replacement": "showInputLabels?\"摘要\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-005",
+      "file": "renderer.js",
+      "source": "\"manual\",label:\"Commit\"",
+      "replacement": "\"manual\",label:\"提交\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-006",
+      "file": "renderer.js",
+      "source": "\"Amending\":\"Amend\"",
+      "replacement": "\"正在修订\":\"修订\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-007",
+      "file": "renderer.js",
+      "source": "\"Committing\":\"Commit\"",
+      "replacement": "\"正在提交\":\"提交\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-008",
+      "file": "renderer.js",
+      "source": "${this.getButtonVerb()} last commit",
+      "replacement": "${this.getButtonVerb()}上次提交",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-009",
+      "file": "renderer.js",
+      "source": "`${t} to ${e}`",
+      "replacement": "`${t}到 ${e}`",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-010",
+      "file": "renderer.js",
+      "source": "${this.getFilesToBeCommittedButtonText()}to ",
+      "replacement": "${this.getFilesToBeCommittedButtonText()}到 ",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-011",
+      "file": "renderer.js",
+      "source": "${e>1?\"files\":\"file\"} ",
+      "replacement": "${e>1?\"个文件\":\"个文件\"}",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-015",
+      "file": "renderer.js",
+      "source": "\"Your commit author email does not meet this repository's rules.\"",
+      "replacement": "\"提交作者的邮箱不符合此仓库的规则。\"",
+      "expected_matches": 2,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-016",
+      "file": "renderer.js",
+      "source": "\" You can bypass these rules.\"",
+      "replacement": "\"你可以绕过这些规则。\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-017",
+      "file": "renderer.js",
+      "source": "\"Update author email\"",
+      "replacement": "\"更新作者邮箱\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-020",
+      "file": "renderer.js",
+      "source": "\"Generate commit message with Copilot\"",
+      "replacement": "\"使用 Copilot 生成提交信息\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-023",
+      "file": "renderer.js",
+      "source": "\"Cancel generating commit details\"",
+      "replacement": "\"取消生成提交详情\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-024",
+      "file": "renderer.js",
+      "source": "\"Generating commit details…\"",
+      "replacement": "\"正在生成提交详情…\"",
+      "expected_matches": 5,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-025",
+      "file": "renderer.js",
+      "source": "\"Configure commit options\"",
+      "replacement": "\"配置提交选项\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-026",
+      "file": "renderer.js",
+      "source": "\"Push after committing\"",
+      "replacement": "\"提交后推送\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-030",
+      "file": "renderer.js",
+      "source": "\"Stop amending\"",
+      "replacement": "\"停止修订\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-031",
+      "file": "renderer.js",
+      "source": "\"Learn more about commit signing.\"",
+      "replacement": "\"了解提交签名。\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-033",
+      "file": "renderer.js",
+      "source": "\"A commit summary is required to commit\"",
+      "replacement": "\"请先填写提交摘要\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-034",
+      "file": "renderer.js",
+      "source": "\"Committing changes…\"",
+      "replacement": "\"正在提交更改…\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-035",
+      "file": "renderer.js",
+      "source": "\"Select one or more files to commit\"",
+      "replacement": "\"请选择至少一个要提交的文件\"",
+      "expected_matches": 2,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-036",
+      "file": "renderer.js",
+      "source": "\"Choose how to commit\"",
+      "replacement": "\"选择提交方式\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-037",
+      "file": "renderer.js",
+      "source": "\"Great commit summaries contain fewer than 50 characters\"",
+      "replacement": "\"建议将提交摘要控制在 50 个字符以内\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-038",
+      "file": "renderer.js",
+      "source": "\"Place extra information in the description field.\"",
+      "replacement": "\"请将补充信息填入说明栏。\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-039",
+      "file": "renderer.js",
+      "source": "\"Great commit summaries contain fewer than 50 characters. Place extra information in the description field.\"",
+      "replacement": "\"建议将提交摘要控制在 50 个字符以内，补充信息请填入说明栏。\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-040",
+      "file": "renderer.js",
+      "source": "\"Open Summary Length Info\"",
+      "replacement": "\"查看摘要长度说明\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-041",
+      "file": "renderer.js",
+      "source": "\"Optimizing repository…\"",
+      "replacement": "\"正在优化仓库…\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-042",
+      "file": "renderer.js",
+      "source": "\"Show commit progress\"",
+      "replacement": "\"查看提交进度\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-043",
+      "file": "renderer.js",
+      "source": "\"Create commit\"",
+      "replacement": "\"创建提交\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-044",
+      "file": "renderer.js",
+      "source": "\"Commit summary\"",
+      "replacement": "\"提交摘要\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-045",
+      "file": "renderer.js",
+      "source": "\"Description\"",
+      "replacement": "\"说明\"",
+      "expected_matches": 4,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-046",
+      "file": "renderer.js",
+      "source": "\"Commit description\"",
+      "replacement": "\"提交说明\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-047",
+      "file": "renderer.js",
+      "source": "\"partially included\"",
+      "replacement": "\"部分包含\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-048",
+      "file": "renderer.js",
+      "source": "\"not included\"",
+      "replacement": "\"未包含\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-049",
+      "file": "renderer.js",
+      "source": "\"Continue rebase\"",
+      "replacement": "\"继续变基\"",
+      "expected_matches": 2,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-050",
+      "file": "renderer.js",
+      "source": "\"Resolve all conflicts before continuing\"",
+      "replacement": "\"请先解决所有冲突\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-051",
+      "file": "renderer.js",
+      "source": "\"Untracked files will be excluded\"",
+      "replacement": "\"将排除未跟踪的文件\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-052",
+      "file": "renderer.js",
+      "source": "\"Rebasing\"",
+      "replacement": "\"正在变基\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-053",
+      "file": "renderer.js",
+      "source": "\"Stashed changes\"",
+      "replacement": "\"已贮藏的更改\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-054",
+      "file": "renderer.js",
+      "source": "\"Restore\"",
+      "replacement": "\"恢复\"",
+      "expected_matches": 2,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-055",
+      "file": "renderer.js",
+      "source": "\"Discard\"",
+      "replacement": "\"放弃\"",
+      "expected_matches": 2,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-056",
+      "file": "renderer.js",
+      "source": "\"Stash file list\"",
+      "replacement": "\"贮藏文件列表\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-057",
+      "file": "renderer.js",
+      "source": "\"Included in commit\"",
+      "replacement": "\"包含在提交中\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-058",
+      "file": "renderer.js",
+      "source": "\"Excluded from commit\"",
+      "replacement": "\"不包含在提交中\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-059",
+      "file": "renderer.js",
+      "source": "\"New files\"",
+      "replacement": "\"新增文件\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-060",
+      "file": "renderer.js",
+      "source": "\"Modified files\"",
+      "replacement": "\"已修改的文件\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-061",
+      "file": "renderer.js",
+      "source": "\"Deleted files\"",
+      "replacement": "\"已删除的文件\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-062",
+      "file": "renderer.js",
+      "source": "\"Filter Options\"",
+      "replacement": "\"筛选选项\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-063",
+      "file": "renderer.js",
+      "source": "\"Clear filters\"",
+      "replacement": "\"清除筛选条件\"",
+      "expected_matches": 2,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-064",
+      "file": "renderer.js",
+      "source": "\"Filter Options \"",
+      "replacement": "\"筛选选项\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-065",
+      "file": "renderer.js",
+      "source": "\"This submodule change cannot be added to a commit in this repository because it contains changes that have not been committed.\"",
+      "replacement": "\"此子模块包含尚未提交的更改，无法将其更改加入此仓库的提交。\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-074",
+      "file": "renderer.js",
+      "source": "\"Summary (required)\"",
+      "replacement": "\"摘要（必填）\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-075",
+      "file": "renderer.js",
+      "source": "\"Stashed Changes\"",
+      "replacement": "\"已贮藏的更改\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-076",
+      "file": "renderer.js",
+      "source": "\"Hidden changes will be committed. \"",
+      "replacement": "\"隐藏的更改也会提交。\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-077",
+      "file": "renderer.js",
+      "source": "\"No files match your current filters\"",
+      "replacement": "\"没有符合当前筛选条件的文件\"",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-086",
+      "file": "renderer.js",
+      "source": "`Open in ${e.externalEditorLabel}`",
+      "replacement": "`在 ${e.externalEditorLabel} 中打开`",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-087",
+      "file": "renderer.js",
+      "source": "`Open in ${e.shellLabel}`",
+      "replacement": "`在 ${e.shellLabel} 中打开`",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-088",
+      "file": "renderer.js",
+      "source": "`Open in ${n}`",
+      "replacement": "`在 ${n} 中打开`",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-089",
+      "file": "renderer.js",
+      "source": "`Open in ${r}`",
+      "replacement": "`在 ${r} 中打开`",
+      "expected_matches": 2,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-090",
+      "file": "renderer.js",
+      "source": "`Open in ${s}`",
+      "replacement": "`在 ${s} 中打开`",
+      "expected_matches": 1,
+      "group": "更改与提交"
+    },
+    {
+      "id": "changes-091",
+      "file": "renderer.js",
+      "source": "\"Commit run stopped\"",
+      "replacement": "\"提交任务已停止\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-092",
+      "file": "renderer.js",
+      "source": "\"Recovery needs attention before you can continue.\"",
+      "replacement": "\"请先处理恢复时遇到的问题。\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-093",
+      "file": "renderer.js",
+      "source": "\"Refresh the repository before continuing.\"",
+      "replacement": "\"请先刷新仓库。\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-094",
+      "file": "renderer.js",
+      "source": "\"Open Details for more information.\"",
+      "replacement": "\"打开“详情”查看更多信息。\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-095",
+      "file": "renderer.js",
+      "source": "\"Finishing repository refresh…\"",
+      "replacement": "\"即将完成仓库刷新…\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-096",
+      "file": "renderer.js",
+      "source": "\"Some selected changes moved or changed. Review and reselect them.\"",
+      "replacement": "\"部分选中的更改已移动或发生变化，请检查后重新选择。\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-097",
+      "file": "renderer.js",
+      "source": "\"Retry rollback\"",
+      "replacement": "\"重试回滚\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-098",
+      "file": "renderer.js",
+      "source": "\"Retry refresh\"",
+      "replacement": "\"重试刷新\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-099",
+      "file": "renderer.js",
+      "source": "\"Details\"",
+      "replacement": "\"详情\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-100",
+      "file": "renderer.js",
+      "source": "\"Copilot is on it…\"",
+      "replacement": "\"Copilot 正在处理…\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-101",
+      "file": "renderer.js",
+      "source": "\"Grouping your changes into one or more commits and writing a message for each.\"",
+      "replacement": "\"正在将更改分成一次或多次提交，并为每次提交撰写信息。\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-102",
+      "file": "renderer.js",
+      "source": "\"Create an empty commit\"",
+      "replacement": "\"创建空提交\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-103",
+      "file": "renderer.js",
+      "source": "\"Create one commit without file changes or Copilot analysis.\"",
+      "replacement": "\"创建一次不含文件更改的提交，跳过 Copilot 分析。\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-104",
+      "file": "renderer.js",
+      "source": "\"Select the changes you want to commit and Copilot will group them into one or more commits and write a message for each.\"",
+      "replacement": "\"选择要提交的更改，Copilot 会将其分成一次或多次提交，并为每次提交撰写信息。\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-105",
+      "file": "renderer.js",
+      "source": "\"Let Copilot write your commits\"",
+      "replacement": "\"让 Copilot 帮你提交\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-106",
+      "file": "renderer.js",
+      "source": "\"Animate Copilot\"",
+      "replacement": "\"显示 Copilot 动画\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-107",
+      "file": "renderer.js",
+      "source": "\"Copilot is grouping your changes into one or more commits\"",
+      "replacement": "\"Copilot 正在将更改分成一次或多次提交\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-108",
+      "file": "renderer.js",
+      "source": "\"Cancelling the commit run…\"",
+      "replacement": "\"正在取消提交任务…\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-109",
+      "file": "renderer.js",
+      "source": "\"Waiting for your consent\"",
+      "replacement": "\"正在等待你同意\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-110",
+      "file": "renderer.js",
+      "source": "\"Preparing selected changes…\"",
+      "replacement": "\"正在准备所选更改…\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-111",
+      "file": "renderer.js",
+      "source": "\"Freezing selected changes…\"",
+      "replacement": "\"正在锁定所选更改…\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-112",
+      "file": "renderer.js",
+      "source": "\"Planning selected changes…\"",
+      "replacement": "\"正在规划如何提交所选更改…\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-113",
+      "file": "renderer.js",
+      "source": "\"Writing one message for all selected changes…\"",
+      "replacement": "\"正在为所有选中的更改撰写一条提交信息…\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-114",
+      "file": "renderer.js",
+      "source": "\"Checking the complete commit plan…\"",
+      "replacement": "\"正在检查完整的提交计划…\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-115",
+      "file": "renderer.js",
+      "source": "\"Undoing commits from this run…\"",
+      "replacement": "\"正在撤销本次任务创建的提交…\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-116",
+      "file": "renderer.js",
+      "source": "\"Refreshing selected changes…\"",
+      "replacement": "\"正在刷新所选更改…\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-117",
+      "file": "renderer.js",
+      "source": "\"Finalizing local commits…\"",
+      "replacement": "\"正在完成本地提交…\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-118",
+      "file": "renderer.js",
+      "source": "\"Refreshing local commits…\"",
+      "replacement": "\"正在刷新本地提交…\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-119",
+      "file": "renderer.js",
+      "source": "\"Write the commit summary and description yourself.\"",
+      "replacement": "\"自己填写提交摘要和说明。\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-120",
+      "file": "renderer.js",
+      "source": "\"Commit with Copilot\"",
+      "replacement": "\"使用 Copilot 提交\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-121",
+      "file": "renderer.js",
+      "source": "\"Copilot groups the selected changes into one or more commits and writes a message for each.\"",
+      "replacement": "\"Copilot 会将所选更改分成一次或多次提交，并为每次提交撰写信息。\"",
+      "expected_matches": 1,
+      "group": "Copilot 辅助提交"
+    },
+    {
+      "id": "changes-122",
+      "file": "renderer.js",
+      "source": "\"No size difference\"",
+      "replacement": "\"大小未变\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-123",
+      "file": "renderer.js",
+      "source": "\"Onion Skin\"",
+      "replacement": "\"叠加对比\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-124",
+      "file": "renderer.js",
+      "source": "\"This binary file has changed.\"",
+      "replacement": "\"此二进制文件已更改。\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-125",
+      "file": "renderer.js",
+      "source": "\"Show whitespace changes?\"",
+      "replacement": "\"显示空白字符更改？\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-126",
+      "file": "renderer.js",
+      "source": "\"Selecting lines is disabled when hiding whitespace changes.\"",
+      "replacement": "\"隐藏空白字符更改时无法选择行。\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-127",
+      "file": "renderer.js",
+      "source": "\"Expand Up\"",
+      "replacement": "\"向上展开\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-128",
+      "file": "renderer.js",
+      "source": "\"Expand Down\"",
+      "replacement": "\"向下展开\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-129",
+      "file": "renderer.js",
+      "source": "\"Expand All\"",
+      "replacement": "\"全部展开\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-130",
+      "file": "renderer.js",
+      "source": "\"Search…\"",
+      "replacement": "\"搜索…\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-131",
+      "file": "renderer.js",
+      "source": "\"Learn more about bidirectional Unicode characters\"",
+      "replacement": "\"了解双向 Unicode 字符\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-134",
+      "file": "renderer.js",
+      "source": "\"No results\"",
+      "replacement": "\"无结果\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-135",
+      "file": "renderer.js",
+      "source": "\"Copied!\"",
+      "replacement": "\"已复制！\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-136",
+      "file": "renderer.js",
+      "source": "\"Submodule changes\"",
+      "replacement": "\"子模块更改\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-137",
+      "file": "renderer.js",
+      "source": "\" This change can be committed to the parent repository.\"",
+      "replacement": "\"此更改可提交到父仓库。\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-138",
+      "file": "renderer.js",
+      "source": "\"Open this submodule on GitHub Desktop\"",
+      "replacement": "\"在 GitHub Desktop 中打开此子模块\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-139",
+      "file": "renderer.js",
+      "source": "\"You can open this submodule on GitHub Desktop as a normal repository to manage and commit any changes in it.\"",
+      "replacement": "\"你可以在 GitHub Desktop 中将此子模块作为普通仓库打开，管理并提交其中的更改。\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-140",
+      "file": "renderer.js",
+      "source": "\"Open repository\"",
+      "replacement": "\"打开仓库\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-141",
+      "file": "renderer.js",
+      "source": "\"The diff is too large to be displayed by default.\"",
+      "replacement": "\"差异过大，默认不显示。\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-142",
+      "file": "renderer.js",
+      "source": "\"You can try to show it anyway, but performance may be negatively impacted.\"",
+      "replacement": "\"仍可尝试显示，但可能会影响性能。\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-144",
+      "file": "renderer.js",
+      "source": "\"The diff is too large to be displayed.\"",
+      "replacement": "\"差异过大，无法显示。\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-145",
+      "file": "renderer.js",
+      "source": "\"The file is empty\"",
+      "replacement": "\"文件为空\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-146",
+      "file": "renderer.js",
+      "source": "\"The file was renamed but not changed\"",
+      "replacement": "\"文件已重命名，内容未变\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-147",
+      "file": "renderer.js",
+      "source": "\"The file is in conflict and must be resolved via the command line.\"",
+      "replacement": "\"文件存在冲突，必须通过命令行解决。\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-148",
+      "file": "renderer.js",
+      "source": "\"Only whitespace changes found\"",
+      "replacement": "\"仅空白字符有变化\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-149",
+      "file": "renderer.js",
+      "source": "\"No content changes found\"",
+      "replacement": "\"内容未变\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-151",
+      "file": "renderer.js",
+      "source": "\"Diff display\"",
+      "replacement": "\"差异显示方式\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-152",
+      "file": "renderer.js",
+      "source": "label:\"Unified\"",
+      "replacement": "label:\"统一视图\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-153",
+      "file": "renderer.js",
+      "source": "null,\"Split\"",
+      "replacement": "null,\"并排视图\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-154",
+      "file": "renderer.js",
+      "source": "\"Whitespace\"",
+      "replacement": "\"空白字符\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-156",
+      "file": "renderer.js",
+      "source": "\"Interacting with individual lines or hunks will be disabled while hiding whitespace.\"",
+      "replacement": "\"隐藏空白字符更改时，无法对单行或单个代码块进行操作。\"",
+      "expected_matches": 1,
+      "group": "差异查看"
+    },
+    {
+      "id": "changes-157",
+      "file": "renderer.js",
+      "source": "\"Suggested actions for this branch\"",
+      "replacement": "\"当前分支的建议操作\"",
+      "expected_matches": 1,
+      "group": "工作区建议"
+    },
+    {
+      "id": "changes-158",
+      "file": "renderer.js",
+      "source": "\"Open the repository page on GitHub in your browser\"",
+      "replacement": "\"在浏览器中打开此仓库的 GitHub 页面\"",
+      "expected_matches": 1,
+      "group": "工作区建议"
+    },
+    {
+      "id": "changes-159",
+      "file": "renderer.js",
+      "source": "\"Open the repository in your external editor\"",
+      "replacement": "\"在外部编辑器中打开仓库\"",
+      "expected_matches": 1,
+      "group": "工作区建议"
+    },
+    {
+      "id": "changes-160",
+      "file": "renderer.js",
+      "source": "\"When a stash exists, access it at the bottom of the Changes tab to the left.\"",
+      "replacement": "\"有贮藏的更改时，可在左侧“更改”选项卡底部查看。\"",
+      "expected_matches": 1,
+      "group": "工作区建议"
+    },
+    {
+      "id": "changes-161",
+      "file": "renderer.js",
+      "source": "\"View your stashed changes\"",
+      "replacement": "\"查看已贮藏的更改\"",
+      "expected_matches": 1,
+      "group": "工作区建议"
+    },
+    {
+      "id": "changes-162",
+      "file": "renderer.js",
+      "source": "\"View stash\"",
+      "replacement": "\"查看贮藏\"",
+      "expected_matches": 1,
+      "group": "工作区建议"
+    },
+    {
+      "id": "changes-163",
+      "file": "renderer.js",
+      "source": "\"Publish your repository to GitHub\"",
+      "replacement": "\"将仓库发布到 GitHub\"",
+      "expected_matches": 1,
+      "group": "工作区建议"
+    },
+    {
+      "id": "changes-164",
+      "file": "renderer.js",
+      "source": "\"This repository is currently only available on your local machine. By publishing it on GitHub you can share it, and collaborate with others.\"",
+      "replacement": "\"此仓库目前仅保存在本机。将它发布到 GitHub 后，就可以与他人共享和协作。\"",
+      "expected_matches": 1,
+      "group": "工作区建议"
+    },
+    {
+      "id": "changes-165",
+      "file": "renderer.js",
+      "source": "\"Publish your branch\"",
+      "replacement": "\"发布你的分支\"",
+      "expected_matches": 1,
+      "group": "工作区建议"
+    },
+    {
+      "id": "changes-166",
+      "file": "renderer.js",
+      "source": "\"Create a Pull Request from your current branch\"",
+      "replacement": "\"从当前分支创建拉取请求\"",
+      "expected_matches": 1,
+      "group": "工作区建议"
+    },
+    {
+      "id": "changes-167",
+      "file": "renderer.js",
+      "source": "\"Create Pull Request\"",
+      "replacement": "\"创建拉取请求\"",
+      "expected_matches": 1,
+      "group": "工作区建议"
+    },
+    {
+      "id": "changes-168",
+      "file": "renderer.js",
+      "source": "\"Preview the Pull Request from your current branch\"",
+      "replacement": "\"预览当前分支的拉取请求\"",
+      "expected_matches": 1,
+      "group": "工作区建议"
+    },
+    {
+      "id": "changes-169",
+      "file": "renderer.js",
+      "source": "\"Preview Pull Request\"",
+      "replacement": "\"预览拉取请求\"",
+      "expected_matches": 1,
+      "group": "工作区建议"
+    },
+    {
+      "id": "changes-170",
+      "file": "renderer.js",
+      "source": "\"No local changes\"",
+      "replacement": "\"没有本地更改\"",
+      "expected_matches": 1,
+      "group": "工作区建议"
+    },
+    {
+      "id": "changes-171",
+      "file": "renderer.js",
+      "source": "\"There are no uncommitted changes in this repository. Here are some friendly suggestions for what to do next.\"",
+      "replacement": "\"此仓库没有未提交的更改。接下来你可以尝试以下操作。\"",
+      "expected_matches": 1,
+      "group": "工作区建议"
+    },
+    {
+      "id": "changes-172",
+      "file": "renderer.js",
+      "source": "\"This commit has not been pushed to the remote repository\"",
+      "replacement": "\"此提交尚未推送到远程仓库\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-173",
+      "file": "renderer.js",
+      "source": "\"Date: \"",
+      "replacement": "\"日期：\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-174",
+      "file": "renderer.js",
+      "source": "\"No commits to list\"",
+      "replacement": "\"暂无提交\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-175",
+      "file": "renderer.js",
+      "source": "\"Commits\"",
+      "replacement": "\"提交记录\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-177",
+      "file": "renderer.js",
+      "source": "\"View on GitHub Enterprise\"",
+      "replacement": "\"在 GitHub Enterprise 上查看\"",
+      "expected_matches": 2,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-185",
+      "file": "renderer.js",
+      "source": "\"Create Tag…\"",
+      "replacement": "\"创建标签…\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-189",
+      "file": "renderer.js",
+      "source": "\"Copy SHA\"",
+      "replacement": "\"复制 SHA\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-190",
+      "file": "renderer.js",
+      "source": "\"Delete tag…\"",
+      "replacement": "\"删除标签…\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-191",
+      "file": "renderer.js",
+      "source": "\"Learn more about unreachable commits.\"",
+      "replacement": "\"了解不可达的提交。\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-193",
+      "file": "renderer.js",
+      "source": "\"Collapse\"",
+      "replacement": "\"折叠\"",
+      "expected_matches": 2,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-194",
+      "file": "renderer.js",
+      "source": "\"Expand\"",
+      "replacement": "\"展开\"",
+      "expected_matches": 2,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-195",
+      "file": "renderer.js",
+      "source": "\"Collapse commit details\"",
+      "replacement": "\"折叠提交详情\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-196",
+      "file": "renderer.js",
+      "source": "\"Expand commit details\"",
+      "replacement": "\"展开提交详情\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-197",
+      "file": "renderer.js",
+      "source": "\"Copy the full SHA\"",
+      "replacement": "\"复制完整 SHA\"",
+      "expected_matches": 3,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-198",
+      "file": "renderer.js",
+      "source": "\"No file selected\"",
+      "replacement": "\"未选择文件\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-199",
+      "file": "renderer.js",
+      "source": "\"No files in commit\"",
+      "replacement": "\"此提交不含文件\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-200",
+      "file": "renderer.js",
+      "source": "\"Selected commit file list\"",
+      "replacement": "\"所选提交的文件列表\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-201",
+      "file": "renderer.js",
+      "source": "\"Unable to display diff when multiple non-consecutive selected.\"",
+      "replacement": "\"选中的多个提交不连续，无法显示差异。\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-202",
+      "file": "renderer.js",
+      "source": "\"You can:\"",
+      "replacement": "\"你可以尝试以下操作\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-203",
+      "file": "renderer.js",
+      "source": "\"Select a single commit or a range of consecutive commits to view a diff.\"",
+      "replacement": "\"选择一次提交或一段连续的提交来查看差异。\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-204",
+      "file": "renderer.js",
+      "source": "\"Drag the commits to the branch menu to cherry-pick them.\"",
+      "replacement": "\"将提交拖到分支菜单进行拣选。\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-205",
+      "file": "renderer.js",
+      "source": "\"Drag the commits to squash or reorder them.\"",
+      "replacement": "\"拖动提交进行压缩或重新排序。\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-206",
+      "file": "renderer.js",
+      "source": "\"Right click on multiple commits to see options.\"",
+      "replacement": "\"右键单击多个提交可查看更多选项。\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-207",
+      "file": "renderer.js",
+      "source": "\"Create a merge commit\"",
+      "replacement": "\"创建合并提交\"",
+      "expected_matches": 2,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-208",
+      "file": "renderer.js",
+      "source": "\"The commits from the selected branch will be added to the current branch via a merge commit.\"",
+      "replacement": "\"通过合并提交将所选分支的提交加入当前分支。\"",
+      "expected_matches": 2,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-209",
+      "file": "renderer.js",
+      "source": "\"Squash and merge\"",
+      "replacement": "\"压缩并合并\"",
+      "expected_matches": 2,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-210",
+      "file": "renderer.js",
+      "source": "\"The commits in the selected branch will be combined into one commit in the current branch.\"",
+      "replacement": "\"将所选分支的提交压缩为一次提交，加入当前分支。\"",
+      "expected_matches": 2,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-211",
+      "file": "renderer.js",
+      "source": "\"The commits from the selected branch will be rebased and added to the current branch.\"",
+      "replacement": "\"将所选分支的提交变基后加入当前分支。\"",
+      "expected_matches": 2,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-212",
+      "file": "renderer.js",
+      "source": "\"Merge options\"",
+      "replacement": "\"合并选项\"",
+      "expected_matches": 2,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-213",
+      "file": "renderer.js",
+      "source": "\"Unable to start rebase. Check you have chosen a valid branch.\"",
+      "replacement": "\"无法开始变基。请检查所选分支是否有效。\"",
+      "expected_matches": 2,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-214",
+      "file": "renderer.js",
+      "source": "\"Unable to merge unrelated histories in this repository\"",
+      "replacement": "\"此仓库中的两段历史没有共同祖先，无法合并\"",
+      "expected_matches": 2,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-217",
+      "file": "renderer.js",
+      "source": "\"Branch filter\"",
+      "replacement": "\"筛选分支\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-218",
+      "file": "renderer.js",
+      "source": "\"No history\"",
+      "replacement": "\"暂无历史记录\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-219",
+      "file": "renderer.js",
+      "source": "\"Unable to reorder. Reordering replays all commits up to the last one required for the reorder. A merge commit cannot exist among those commits.\"",
+      "replacement": "\"无法调整顺序。此操作需要依次重放受影响的提交，其中不能包含合并提交。\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "changes-220",
+      "file": "renderer.js",
+      "source": "\"Unable to squash. Squashing replays all commits up to the last one required for the squash. A merge commit cannot exist among those commits.\"",
+      "replacement": "\"无法压缩。此操作需要依次重放受影响的提交，其中不能包含合并提交。\"",
+      "expected_matches": 1,
+      "group": "历史记录"
+    },
+    {
+      "id": "settings-001",
+      "file": "renderer.js",
+      "source": "\"Let's get started!\"",
+      "replacement": "\"开始使用 GitHub Desktop！\"",
+      "expected_matches": 2,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-002",
+      "file": "renderer.js",
+      "source": "\"Add a repository to GitHub Desktop to start collaborating\"",
+      "replacement": "\"将仓库添加到 GitHub Desktop，开始协作\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-007",
+      "file": "renderer.js",
+      "source": "\"Sign in to GitHub.com\"",
+      "replacement": "\"登录 GitHub.com\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-008",
+      "file": "renderer.js",
+      "source": "\"Keep this code private\"",
+      "replacement": "\"设为私有仓库\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-011",
+      "file": "renderer.js",
+      "source": "\"Get started\"",
+      "replacement": "\"开始使用\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-012",
+      "file": "renderer.js",
+      "source": "\"Install a text editor\"",
+      "replacement": "\"安装文本编辑器\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-013",
+      "file": "renderer.js",
+      "source": "\"I have an editor\"",
+      "replacement": "\"我已有编辑器\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-014",
+      "file": "renderer.js",
+      "source": "\"Create a branch\"",
+      "replacement": "\"创建分支\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-015",
+      "file": "renderer.js",
+      "source": "\"Edit a file\"",
+      "replacement": "\"编辑文件\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-017",
+      "file": "renderer.js",
+      "source": "\"Make a commit\"",
+      "replacement": "\"创建提交\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-018",
+      "file": "renderer.js",
+      "source": "\"Publish to GitHub\"",
+      "replacement": "\"发布到 GitHub\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-019",
+      "file": "renderer.js",
+      "source": "\"Publishing will “push”, or upload, your commits to this branch of your repository on GitHub. Publish using the third button in the top bar.\"",
+      "replacement": "\"发布会将提交推送到 GitHub 仓库的此分支。点击顶部工具栏的第三个按钮即可发布。\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-020",
+      "file": "renderer.js",
+      "source": "\"Open a pull request\"",
+      "replacement": "\"创建拉取请求\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-023",
+      "file": "renderer.js",
+      "source": "\"Skip\"",
+      "replacement": "\"跳过\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-024",
+      "file": "renderer.js",
+      "source": "\"Welcome to GitHub Desktop\"",
+      "replacement": "\"欢迎使用 GitHub Desktop\"",
+      "expected_matches": 2,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-025",
+      "file": "renderer.js",
+      "source": "\"Use this tutorial to get comfortable with Git, GitHub, and GitHub Desktop.\"",
+      "replacement": "\"通过本教程熟悉 Git、GitHub 和 GitHub Desktop。\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-026",
+      "file": "renderer.js",
+      "source": "\"You're done!\"",
+      "replacement": "\"教程已完成！\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-027",
+      "file": "renderer.js",
+      "source": "\"You’ve learned the basics on how to use GitHub Desktop. Here are some suggestions for what to do next.\"",
+      "replacement": "\"你已掌握 GitHub Desktop 的基本用法。接下来可以尝试以下操作。\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-028",
+      "file": "renderer.js",
+      "source": "\"Explore projects on GitHub\"",
+      "replacement": "\"探索 GitHub 上的项目\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-029",
+      "file": "renderer.js",
+      "source": "\"Contribute to a project that interests you\"",
+      "replacement": "\"为感兴趣的项目贡献代码\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-031",
+      "file": "renderer.js",
+      "source": "\"Create a new repository\"",
+      "replacement": "\"创建新仓库\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-032",
+      "file": "renderer.js",
+      "source": "\"Get started on a brand new project\"",
+      "replacement": "\"开始一个新项目\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-034",
+      "file": "renderer.js",
+      "source": "\"Add a local repository\"",
+      "replacement": "\"添加本地仓库\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-035",
+      "file": "renderer.js",
+      "source": "\"Work on an existing project in GitHub Desktop\"",
+      "replacement": "\"在 GitHub Desktop 中处理现有项目\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-037",
+      "file": "renderer.js",
+      "source": "\"Are you sure you want to leave the tutorial? This will bring you back to the home screen.\"",
+      "replacement": "\"确定要退出教程并返回主屏幕吗？\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-038",
+      "file": "renderer.js",
+      "source": "\"Repository sidebar\"",
+      "replacement": "\"仓库侧边栏\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-039",
+      "file": "renderer.js",
+      "source": "\"Your browser will redirect you back to GitHub Desktop once you've signed in. If your browser asks for your permission to launch GitHub Desktop please allow it to.\"",
+      "replacement": "\"登录后，浏览器会将你带回 GitHub Desktop。如果浏览器询问是否允许启动 GitHub Desktop，请选择允许。\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-040",
+      "file": "renderer.js",
+      "source": "\"Sign in using your browser\"",
+      "replacement": "\"使用浏览器登录\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-041",
+      "file": "renderer.js",
+      "source": "\"GitHub Desktop is a seamless way to contribute to projects on GitHub and GitHub Enterprise. Sign in below to get started with your existing projects.\"",
+      "replacement": "\"使用 GitHub Desktop 可以轻松参与 GitHub 和 GitHub Enterprise 上的项目。请先登录以访问现有项目。\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-042",
+      "file": "renderer.js",
+      "source": "\"Sign in to GitHub Enterprise\"",
+      "replacement": "\"登录 GitHub Enterprise\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-043",
+      "file": "renderer.js",
+      "source": "\"Create your free account.\"",
+      "replacement": "\"免费注册账号。\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-044",
+      "file": "renderer.js",
+      "source": "\"Skip this step\"",
+      "replacement": "\"跳过此步\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-045",
+      "file": "renderer.js",
+      "source": "\"Terms of Service\"",
+      "replacement": "\"服务条款\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-046",
+      "file": "renderer.js",
+      "source": "\"GitHub Privacy Statement.\"",
+      "replacement": "\"GitHub 隐私声明。\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-047",
+      "file": "renderer.js",
+      "source": "\"Learn more about user metrics.\"",
+      "replacement": "\"了解用户使用情况统计。\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-048",
+      "file": "renderer.js",
+      "source": "\"Enterprise address\"",
+      "replacement": "\"企业服务器地址\"",
+      "expected_matches": 2,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-049",
+      "file": "renderer.js",
+      "source": "\"Git is requesting permission to sign in to this server:\"",
+      "replacement": "\"Git 正在请求登录以下服务器的权限\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-050",
+      "file": "renderer.js",
+      "source": "\"Only continue if you recognize and trust this server.\"",
+      "replacement": "\"请只在认识并信任此服务器的情况下继续。\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-051",
+      "file": "renderer.js",
+      "source": "\"Sign in to your GitHub Enterprise\"",
+      "replacement": "\"登录你的 GitHub Enterprise\"",
+      "expected_matches": 2,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-052",
+      "file": "renderer.js",
+      "source": "\"Configure manually\"",
+      "replacement": "\"手动配置\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-053",
+      "file": "renderer.js",
+      "source": "\"Your Name\"",
+      "replacement": "\"你的姓名\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-054",
+      "file": "renderer.js",
+      "source": "\"Configure Git\"",
+      "replacement": "\"配置 Git\"",
+      "expected_matches": 2,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-055",
+      "file": "renderer.js",
+      "source": "\"This is used to identify the commits you create. Anyone will be able to see this information if you publish commits.\"",
+      "replacement": "\"这些信息用于标识你创建的提交。发布提交后，任何人都能看到这些信息。\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-056",
+      "file": "renderer.js",
+      "source": "\"Finish\"",
+      "replacement": "\"完成\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-057",
+      "file": "renderer.js",
+      "source": "\"Dismiss this message\"",
+      "replacement": "\"关闭此消息\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-058",
+      "file": "renderer.js",
+      "source": "\"View conflicts\"",
+      "replacement": "\"查看冲突\"",
+      "expected_matches": 4,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-059",
+      "file": "renderer.js",
+      "source": "\"Support details\"",
+      "replacement": "\"支持信息\"",
+      "expected_matches": 1,
+      "group": "欢迎与引导"
+    },
+    {
+      "id": "settings-062",
+      "file": "renderer.js",
+      "source": "},\"Accounts\"",
+      "replacement": "},\"账号\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-063",
+      "file": "renderer.js",
+      "source": "}),\"Accounts\"",
+      "replacement": "}),\"账号\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-064",
+      "file": "renderer.js",
+      "source": "}),\"Integrations\"",
+      "replacement": "}),\"集成\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-065",
+      "file": "renderer.js",
+      "source": "}),\"Appearance\"",
+      "replacement": "}),\"外观\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-066",
+      "file": "renderer.js",
+      "source": "}),\"Notifications\"",
+      "replacement": "}),\"通知\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-067",
+      "file": "renderer.js",
+      "source": "}),\"Prompts\"",
+      "replacement": "}),\"提示\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-068",
+      "file": "renderer.js",
+      "source": "}),\"Advanced\"",
+      "replacement": "}),\"高级\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-069",
+      "file": "renderer.js",
+      "source": "}),\"Accessibility\"",
+      "replacement": "}),\"辅助功能\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-070",
+      "file": "renderer.js",
+      "source": "null,\"Notifications\"",
+      "replacement": "null,\"通知\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-071",
+      "file": "renderer.js",
+      "source": "null,\"Accessibility\"",
+      "replacement": "null,\"辅助功能\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-072",
+      "file": "renderer.js",
+      "source": "?\"Done\":\"Edit\"",
+      "replacement": "?\"完成\":\"编辑\"",
+      "expected_matches": 2,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-073",
+      "file": "renderer.js",
+      "source": "okButtonText:\"Done\"",
+      "replacement": "okButtonText:\"完成\"",
+      "expected_matches": 3,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-074",
+      "file": "renderer.js",
+      "source": "\"Sign in to GitHub.com or GitHub Enterprise to access your repositories.\"",
+      "replacement": "\"登录 GitHub.com 或 GitHub Enterprise 以访问你的仓库。\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-076",
+      "file": "renderer.js",
+      "source": "\"You are not signed in to any accounts.\"",
+      "replacement": "\"尚未登录任何账号。\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-078",
+      "file": "renderer.js",
+      "source": "\"Sign out\"",
+      "replacement": "\"退出登录\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-079",
+      "file": "renderer.js",
+      "source": "\"Background updates\"",
+      "replacement": "\"后台更新\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-080",
+      "file": "renderer.js",
+      "source": "\"Show status icons in the repository list\"",
+      "replacement": "\"在仓库列表中显示状态图标\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-081",
+      "file": "renderer.js",
+      "source": "\"These icons indicate which repositories have local or remote changes, and require the periodic fetching of repositories that are not currently selected.\"",
+      "replacement": "\"图标会标明哪些仓库存在本地或远程更改。为此，应用需要定期获取当前未选中的仓库的更新。\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-082",
+      "file": "renderer.js",
+      "source": "\"Turning this off will not stop the periodic fetching of your currently selected repository, but may improve overall app performance for users with many repositories.\"",
+      "replacement": "\"关闭此选项后，应用仍会定期获取当前仓库的更新。仓库较多时，关闭此选项可能会提升整体性能。\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-083",
+      "file": "renderer.js",
+      "source": "\"Usage\"",
+      "replacement": "\"使用情况\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-084",
+      "file": "renderer.js",
+      "source": "\"Network and credentials\"",
+      "replacement": "\"网络和凭据\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-085",
+      "file": "renderer.js",
+      "source": "\"Use Git Credential Manager\"",
+      "replacement": "\"使用 Git 凭据管理器\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-086",
+      "file": "renderer.js",
+      "source": "\"Use system OpenSSH (recommended)\"",
+      "replacement": "\"使用系统 OpenSSH（推荐）\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-087",
+      "file": "renderer.js",
+      "source": "\"Load Git hook environment variables from shell\"",
+      "replacement": "\"从 Shell 加载 Git 钩子的环境变量\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-088",
+      "file": "renderer.js",
+      "source": "\"When enabled, GitHub Desktop will attempt to load environment variables from your shell when executing Git hooks. This is useful if your Git hooks depend on environment variables set in your shell configuration files, a common practice for version managers such as nvm, rbenv, asdf, etc.\"",
+      "replacement": "\"启用后，GitHub Desktop 会在执行 Git 钩子时尝试从 Shell 加载环境变量。如果钩子依赖 Shell 配置文件中设置的环境变量，此选项会很有用。nvm、rbenv 和 asdf 等版本管理器常采用这种配置方式。\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-090",
+      "file": "renderer.js",
+      "source": "\"Cache Git hook environment variables\"",
+      "replacement": "\"缓存 Git 钩子的环境变量\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-091",
+      "file": "renderer.js",
+      "source": "\"Cache hook environment variables to improve performance. Disable if your hooks rely on frequently changing environment variables.\"",
+      "replacement": "\"缓存钩子环境变量可提高性能。如果钩子依赖经常变化的环境变量，请关闭此选项。\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-092",
+      "file": "renderer.js",
+      "source": "\"Author\"",
+      "replacement": "\"作者\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-093",
+      "file": "renderer.js",
+      "source": "\"Hooks\"",
+      "replacement": "\"钩子\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-094",
+      "file": "renderer.js",
+      "source": "\"Commit name and email\"",
+      "replacement": "\"提交作者姓名和邮箱\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-095",
+      "file": "renderer.js",
+      "source": "\"Use Git configuration\"",
+      "replacement": "\"使用 Git 配置\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-096",
+      "file": "renderer.js",
+      "source": "\"Use a separate identity for each account\"",
+      "replacement": "\"为每个账号使用独立的身份\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-097",
+      "file": "renderer.js",
+      "source": "\"Commits use your Git name and email, including any repository-specific settings. Changes here update your global Git config, which other apps also use.\"",
+      "replacement": "\"提交使用 Git 配置中的姓名和邮箱，包括仓库专属设置。此处的更改会更新全局 Git 配置，其他应用也会使用该配置。\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-098",
+      "file": "renderer.js",
+      "source": "\"Commits use the identity configured for the repository's assigned account. Unassigned repositories keep using Git configuration.\"",
+      "replacement": "\"提交使用仓库关联账号的身份。未分配账号的仓库继续使用 Git 配置。\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-099",
+      "file": "renderer.js",
+      "source": "\"Manage authorship for external applications\"",
+      "replacement": "\"管理外部应用的作者身份\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-100",
+      "file": "renderer.js",
+      "source": "\"Use these identities as Git defaults for repositories tracked by GitHub Desktop, including linked worktrees. Repository-specific Git settings still take precedence. When off, only GitHub Desktop uses these identities.\"",
+      "replacement": "\"将这些身份设为 GitHub Desktop 跟踪的仓库及关联工作树的默认 Git 身份。仓库专属配置仍然优先。关闭时，仅 GitHub Desktop 使用这些身份。\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-101",
+      "file": "renderer.js",
+      "source": "\"Sign in to an account to configure its commit identity.\"",
+      "replacement": "\"登录账号以配置提交身份。\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-102",
+      "file": "renderer.js",
+      "source": "\"Loading Git configuration...\"",
+      "replacement": "\"正在加载 Git 配置…\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-103",
+      "file": "renderer.js",
+      "source": "\"Global Git configuration\"",
+      "replacement": "\"全局 Git 配置\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-104",
+      "file": "renderer.js",
+      "source": "\"Done editing global Git identity\"",
+      "replacement": "\"完成全局 Git 身份编辑\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-105",
+      "file": "renderer.js",
+      "source": "\"Edit global Git identity\"",
+      "replacement": "\"编辑全局 Git 身份\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-106",
+      "file": "renderer.js",
+      "source": "\"Default branch name for new repositories\"",
+      "replacement": "\"新仓库的默认分支名称\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-107",
+      "file": "renderer.js",
+      "source": "\"edit your global Git config file\"",
+      "replacement": "\"编辑全局 Git 配置文件\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-108",
+      "file": "renderer.js",
+      "source": "\"Signed out\"",
+      "replacement": "\"已退出登录\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-109",
+      "file": "renderer.js",
+      "source": "\"Done editing\"",
+      "replacement": "\"完成编辑\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-110",
+      "file": "renderer.js",
+      "source": "\"No name\"",
+      "replacement": "\"未填写姓名\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-111",
+      "file": "renderer.js",
+      "source": "\"No email\"",
+      "replacement": "\"未填写邮箱\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-112",
+      "file": "renderer.js",
+      "source": "\"Custom\"",
+      "replacement": "\"自定义\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-113",
+      "file": "renderer.js",
+      "source": "\"From your profile\"",
+      "replacement": "\"来自个人资料\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-114",
+      "file": "renderer.js",
+      "source": "\"Light\"",
+      "replacement": "\"浅色\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-115",
+      "file": "renderer.js",
+      "source": "\"Dark\"",
+      "replacement": "\"深色\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-116",
+      "file": "renderer.js",
+      "source": "\"System\"",
+      "replacement": "\"跟随系统\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-117",
+      "file": "renderer.js",
+      "source": "\"Loading system theme\"",
+      "replacement": "\"正在加载系统主题\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-118",
+      "file": "renderer.js",
+      "source": "\"Theme\"",
+      "replacement": "\"主题\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-119",
+      "file": "renderer.js",
+      "source": "\"Formatting\"",
+      "replacement": "\"格式\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-123",
+      "file": "renderer.js",
+      "source": "\"Prefer absolute dates over relative\"",
+      "replacement": "\"优先显示具体日期而非相对时间\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-124",
+      "file": "renderer.js",
+      "source": "\"Miscellaneous\"",
+      "replacement": "\"其他\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-126",
+      "file": "renderer.js",
+      "source": "\"Always show worktree list\"",
+      "replacement": "\"始终显示工作树列表\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-127",
+      "file": "renderer.js",
+      "source": "\"Path to executable\"",
+      "replacement": "\"可执行文件路径\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-128",
+      "file": "renderer.js",
+      "source": "\"Choose…\"",
+      "replacement": "\"选择…\"",
+      "expected_matches": 6,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-129",
+      "file": "renderer.js",
+      "source": "\"Command line arguments\"",
+      "replacement": "\"命令行参数\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-130",
+      "file": "renderer.js",
+      "source": "\"This path does not appear to be a valid executable.\"",
+      "replacement": "\"此路径似乎没有指向有效的可执行文件。\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-131",
+      "file": "renderer.js",
+      "source": "\"These arguments are not valid.\"",
+      "replacement": "\"这些参数无效。\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-133",
+      "file": "renderer.js",
+      "source": "\"External editor\"",
+      "replacement": "\"外部编辑器\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-136",
+      "file": "renderer.js",
+      "source": "\"Choose GitHub Copilot\"",
+      "replacement": "\"选择 GitHub Copilot\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-137",
+      "file": "renderer.js",
+      "source": "\"Learn more about GitHub Copilot\"",
+      "replacement": "\"了解 GitHub Copilot\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-138",
+      "file": "renderer.js",
+      "source": "\"App location\"",
+      "replacement": "\"应用位置\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-139",
+      "file": "renderer.js",
+      "source": "\"Ask me where I want the changes to go\"",
+      "replacement": "\"询问如何处理更改\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-140",
+      "file": "renderer.js",
+      "source": "\"Always bring my changes to my new branch\"",
+      "replacement": "\"始终将更改带到新分支\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-141",
+      "file": "renderer.js",
+      "source": "\"Always stash and leave my changes on the current branch\"",
+      "replacement": "\"始终将更改贮藏在当前分支\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-142",
+      "file": "renderer.js",
+      "source": "\"If I have changes and I switch branches...\"",
+      "replacement": "\"切换分支时，如果有未提交的更改…\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-143",
+      "file": "renderer.js",
+      "source": "\"Committing changes hidden by filter\"",
+      "replacement": "\"提交被筛选条件隐藏的更改\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-144",
+      "file": "renderer.js",
+      "source": "\"Show a confirmation dialog before...\"",
+      "replacement": "\"执行以下操作前显示确认对话框\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-145",
+      "file": "renderer.js",
+      "source": "\"Removing repositories\"",
+      "replacement": "\"移除仓库\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-146",
+      "file": "renderer.js",
+      "source": "\"Discarding changes\"",
+      "replacement": "\"放弃更改\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-147",
+      "file": "renderer.js",
+      "source": "\"Discarding changes permanently\"",
+      "replacement": "\"永久放弃更改\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-148",
+      "file": "renderer.js",
+      "source": "\"Discarding stash\"",
+      "replacement": "\"放弃贮藏\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-149",
+      "file": "renderer.js",
+      "source": "\"Checking out a commit\"",
+      "replacement": "\"检出提交\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-150",
+      "file": "renderer.js",
+      "source": "\"Force pushing\"",
+      "replacement": "\"强制推送\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-151",
+      "file": "renderer.js",
+      "source": "\"Overriding commit message with generated message\"",
+      "replacement": "\"用生成的提交信息覆盖原有信息\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-152",
+      "file": "renderer.js",
+      "source": "\"Removing worktrees\"",
+      "replacement": "\"移除工作树\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-153",
+      "file": "renderer.js",
+      "source": "\"Commit Length\"",
+      "replacement": "\"提交信息长度\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-154",
+      "file": "renderer.js",
+      "source": "\"Show commit length warning\"",
+      "replacement": "\"显示提交信息长度警告\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-155",
+      "file": "renderer.js",
+      "source": "\"Enable notifications\"",
+      "replacement": "\"启用通知\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-156",
+      "file": "renderer.js",
+      "source": "\"Notifications Settings\"",
+      "replacement": "\"通知设置\"",
+      "expected_matches": 4,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-157",
+      "file": "renderer.js",
+      "source": "\"Underline links\"",
+      "replacement": "\"为链接添加下划线\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-158",
+      "file": "renderer.js",
+      "source": "\"Show check marks in the diff\"",
+      "replacement": "\"在差异视图中显示勾选标记\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-159",
+      "file": "renderer.js",
+      "source": "\"When enabled, check marks will be displayed along side the line numbers and groups of line numbers in the diff when committing. When disabled, the line number controls will be less prominent.\"",
+      "replacement": "\"启用后，提交时会在差异视图的行号和行号组旁显示勾选标记。关闭后，行号控件将不再突出显示。\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-160",
+      "file": "renderer.js",
+      "source": "\"This is an example link\"",
+      "replacement": "\"这是一个示例链接\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-161",
+      "file": "renderer.js",
+      "source": "\"No models found.\"",
+      "replacement": "\"未找到模型。\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-162",
+      "file": "renderer.js",
+      "source": "\"Choose a model\"",
+      "replacement": "\"选择模型\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-163",
+      "file": "renderer.js",
+      "source": "\"Configure custom providers…\"",
+      "replacement": "\"配置自定义提供商…\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-164",
+      "file": "renderer.js",
+      "source": "\"Filter models\"",
+      "replacement": "\"筛选模型\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-165",
+      "file": "renderer.js",
+      "source": "\"Select an editor\"",
+      "replacement": "\"选择编辑器\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-167",
+      "file": "renderer.js",
+      "source": "\"No account\"",
+      "replacement": "\"无账号\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-169",
+      "file": "renderer.js",
+      "source": "\"Choose an account\"",
+      "replacement": "\"选择账号\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-170",
+      "file": "renderer.js",
+      "source": "\"Choose another account\"",
+      "replacement": "\"选择其他账号\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-171",
+      "file": "renderer.js",
+      "source": "\"Repository account\"",
+      "replacement": "\"仓库关联账号\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-172",
+      "file": "renderer.js",
+      "source": "\"Sign in\"",
+      "replacement": "\"登录\"",
+      "expected_matches": 2,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-173",
+      "file": "renderer.js",
+      "source": "\"Use account\"",
+      "replacement": "\"使用此账号\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-174",
+      "file": "renderer.js",
+      "source": "\"Keep these assignments to use this account when you sign in again, or clear them to choose an account the next time you use these repositories.\"",
+      "replacement": "\"保留关联后，再次登录时这些仓库会继续使用此账号。清除关联后，下次使用这些仓库时可以重新选择账号。\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-175",
+      "file": "renderer.js",
+      "source": "\"Clear repository account assignments\"",
+      "replacement": "\"清除仓库的账号关联\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-176",
+      "file": "renderer.js",
+      "source": "\"Unassigned\"",
+      "replacement": "\"未分配\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-177",
+      "file": "renderer.js",
+      "source": "\"Filter repositories\"",
+      "replacement": "\"筛选仓库\"",
+      "expected_matches": 2,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-178",
+      "file": "renderer.js",
+      "source": "\"Select none\"",
+      "replacement": "\"取消全选\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-179",
+      "file": "renderer.js",
+      "source": "\"No repositories match your filter.\"",
+      "replacement": "\"没有符合筛选条件的仓库。\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "settings-180",
+      "file": "renderer.js",
+      "source": "\"Assign selected\"",
+      "replacement": "\"分配所选仓库\"",
+      "expected_matches": 1,
+      "group": "选项与账号"
+    },
+    {
+      "id": "dialogs-001",
+      "file": "renderer.js",
+      "source": "\"Files that exceed the limit\"",
+      "replacement": "\"超出大小限制的文件\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-002",
+      "file": "renderer.js",
+      "source": "\"File size limit exceeded\"",
+      "replacement": "\"文件超出大小限制\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-003",
+      "file": "renderer.js",
+      "source": "\"Clone failed\"",
+      "replacement": "\"克隆失败\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-004",
+      "file": "renderer.js",
+      "source": "\"Failed to push\"",
+      "replacement": "\"推送失败\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-005",
+      "file": "renderer.js",
+      "source": "\"Failed creating repository\"",
+      "replacement": "\"创建仓库失败\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-006",
+      "file": "renderer.js",
+      "source": "\"Commit failed\"",
+      "replacement": "\"提交失败\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-007",
+      "file": "renderer.js",
+      "source": "\"Retry push\"",
+      "replacement": "\"重试推送\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-011",
+      "file": "renderer.js",
+      "source": "\"Locate…\"",
+      "replacement": "\"定位…\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-012",
+      "file": "renderer.js",
+      "source": "\"Clone Again\"",
+      "replacement": "\"重新克隆\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-013",
+      "file": "renderer.js",
+      "source": "\"If you trust the owner of the directory you can add an exception for this directory in order to continue.\"",
+      "replacement": "\"如果你信任此目录的所有者，可以将此目录添加为例外以继续。\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-014",
+      "file": "renderer.js",
+      "source": "\"Check again.\"",
+      "replacement": "\"重新检查。\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-015",
+      "file": "renderer.js",
+      "source": "\"This directory appears to be a bare repository. Bare repositories are not currently supported.\"",
+      "replacement": "\"此目录似乎是裸仓库。目前不支持裸仓库。\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-016",
+      "file": "renderer.js",
+      "source": "\"The Git repository appears to be owned by another user on your machine.\\n      Adding untrusted repositories may automatically execute files in the repository.\\n      If you trust the owner of the directory you can add an exception for this directory in order to continue.\"",
+      "replacement": "\"此 Git 仓库似乎属于本机的其他用户。\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-017",
+      "file": "renderer.js",
+      "source": "\"This directory does not appear to be a Git repository. Would you like to create a repository here instead?\"",
+      "replacement": "\"此目录似乎不是 Git 仓库。要在此处创建仓库吗？\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-018",
+      "file": "renderer.js",
+      "source": "\"This directory does not appear to be a Git repository.\"",
+      "replacement": "\"此目录似乎不是 Git 仓库。\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-021",
+      "file": "renderer.js",
+      "source": "\"repository path\"",
+      "replacement": "\"仓库路径\"",
+      "expected_matches": 4,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-022",
+      "file": "renderer.js",
+      "source": "\"Invalid characters have been replaced by hyphens.\"",
+      "replacement": "\"无效字符已替换为连字符。\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-024",
+      "file": "renderer.js",
+      "source": "\"License\"",
+      "replacement": "\"许可证\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-025",
+      "file": "renderer.js",
+      "source": "\"Directory could not be created at this path. You may not have permissions to create a directory here.\"",
+      "replacement": "\"无法在此路径创建目录。你可能没有在此处创建目录的权限。\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-026",
+      "file": "renderer.js",
+      "source": "\"Learn about submodules.\"",
+      "replacement": "\"了解子模块。\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-027",
+      "file": "renderer.js",
+      "source": "\"Finish or cancel the assisted commit run before creating a repository in this directory.\"",
+      "replacement": "\"请先完成或取消辅助提交任务，再在此目录中创建仓库。\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-028",
+      "file": "renderer.js",
+      "source": "\"repository name\"",
+      "replacement": "\"仓库名称\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-029",
+      "file": "renderer.js",
+      "source": "\"Initialize this repository with a README\"",
+      "replacement": "\"使用 README 文件初始化此仓库\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-030",
+      "file": "renderer.js",
+      "source": "\"URL or username/repository\"",
+      "replacement": "\"网址或用户名/仓库名\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-031",
+      "file": "renderer.js",
+      "source": "\"Repository URL or GitHub username and repository\"",
+      "replacement": "\"仓库网址或 GitHub 用户名和仓库名\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-032",
+      "file": "renderer.js",
+      "source": "\"Filter your repositories\"",
+      "replacement": "\"筛选你的仓库\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-034",
+      "file": "renderer.js",
+      "source": "\"Archived\"",
+      "replacement": "\"已归档\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-035",
+      "file": "renderer.js",
+      "source": "\"Refresh the list of repositories\"",
+      "replacement": "\"刷新仓库列表\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-036",
+      "file": "renderer.js",
+      "source": "\"Refresh this list\"",
+      "replacement": "\"刷新此列表\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-038",
+      "file": "renderer.js",
+      "source": "\"Sign in to your GitHub.com account to access your repositories.\"",
+      "replacement": "\"登录 GitHub.com 账号以访问你的仓库。\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-039",
+      "file": "renderer.js",
+      "source": "\"Select\"",
+      "replacement": "\"选择\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-040",
+      "file": "renderer.js",
+      "source": "\"Clone As:\"",
+      "replacement": "\"克隆为：\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-041",
+      "file": "renderer.js",
+      "source": "\"Unable to read path on disk. Please check the path and try again.\"",
+      "replacement": "\"无法读取磁盘上的路径。请检查路径后重试。\"",
+      "expected_matches": 2,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-042",
+      "file": "renderer.js",
+      "source": "\"Finish or cancel the assisted commit run before cloning into this directory.\"",
+      "replacement": "\"请先完成或取消辅助提交任务，再克隆到此目录。\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-043",
+      "file": "renderer.js",
+      "source": "\"This folder contains files. Git can only clone to empty folders.\"",
+      "replacement": "\"此文件夹包含文件。Git 只能克隆到空文件夹。\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-044",
+      "file": "renderer.js",
+      "source": "\"There is already a file with this name. Git can only clone to a folder.\"",
+      "replacement": "\"已存在同名文件。Git 只能克隆到文件夹。\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-045",
+      "file": "renderer.js",
+      "source": "\"Directory could not be created at this path.\"",
+      "replacement": "\"无法在此路径创建目录。\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-046",
+      "file": "renderer.js",
+      "source": "\"We couldn't find that repository. Check that you are logged in, the network is accessible, and the URL or repository alias are spelled correctly.\"",
+      "replacement": "\"找不到该仓库。请确认已登录、网络连接正常，且网址或仓库别名拼写正确。\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-047",
+      "file": "renderer.js",
+      "source": "okButtonText:\"Clone\"",
+      "replacement": "okButtonText:\"克隆\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-048",
+      "file": "renderer.js",
+      "source": "onCloneSelectedRepository},\"Clone\"",
+      "replacement": "onCloneSelectedRepository},\"克隆\"",
+      "expected_matches": 1,
+      "group": "创建、添加和克隆仓库"
+    },
+    {
+      "id": "dialogs-049",
+      "file": "renderer.js",
+      "source": "\"Spaces and invalid characters have been replaced by hyphens.\"",
+      "replacement": "\"空格和无效字符已替换为连字符。\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-052",
+      "file": "renderer.js",
+      "source": "\"This action cannot be undone.\"",
+      "replacement": "\"此操作无法撤销。\"",
+      "expected_matches": 2,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-053",
+      "file": "renderer.js",
+      "source": "\"The branch also exists on the remote, do you wish to delete it there as well?\"",
+      "replacement": "\"远程仓库中也有此分支。要一并删除远程分支吗？\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-054",
+      "file": "renderer.js",
+      "source": "\"Yes, delete this branch on the remote\"",
+      "replacement": "\"是，同时删除远程分支\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-056",
+      "file": "renderer.js",
+      "source": "\"This branch does not exist locally. Deleting it may impact others collaborating on this branch.\"",
+      "replacement": "\"本地没有此分支。删除它可能会影响在此分支上协作的其他人。\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-060",
+      "file": "renderer.js",
+      "source": "\"Do not show this message again\"",
+      "replacement": "\"不再显示此消息\"",
+      "expected_matches": 12,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-061",
+      "file": "renderer.js",
+      "source": "\"Are you sure you want to discard all changes to:\"",
+      "replacement": "\"确定要放弃对以下文件的所有更改吗？\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-062",
+      "file": "renderer.js",
+      "source": "\"Are you sure you want to discard all \"",
+      "replacement": "\"确定要放弃全部 \"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-063",
+      "file": "renderer.js",
+      "source": "\" changed files?\"",
+      "replacement": "\" 个文件的更改吗？\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-064",
+      "file": "renderer.js",
+      "source": "\"Your current branch is unborn (does not contain any commits). Creating a new branch will rename the current branch.\"",
+      "replacement": "\"当前分支尚无提交。创建新分支会将当前分支重命名。\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-066",
+      "file": "renderer.js",
+      "source": "\"Could not determine the default branch.\"",
+      "replacement": "\"无法确定默认分支。\"",
+      "expected_matches": 2,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-067",
+      "file": "renderer.js",
+      "source": "\"The default branch in your repository. Pick this to start on something new that's not dependent on your current branch.\"",
+      "replacement": "\"仓库的默认分支。如果新工作不依赖当前分支，请选择此项。\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-068",
+      "file": "renderer.js",
+      "source": "\"The currently checked out branch. Pick this if you need to build on work done on this branch.\"",
+      "replacement": "\"当前检出的分支。如果要在此分支已有工作的基础上继续，请选择此项。\"",
+      "expected_matches": 2,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-069",
+      "file": "renderer.js",
+      "source": "\"The default branch of the upstream repository. Pick this to start on something new that's not dependent on your current branch.\"",
+      "replacement": "\"上游仓库的默认分支。如果新工作不依赖当前分支，请选择此项。\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-070",
+      "file": "renderer.js",
+      "source": "\"fork behavior settings\"",
+      "replacement": "\"派生仓库行为设置\"",
+      "expected_matches": 2,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-071",
+      "file": "renderer.js",
+      "source": "\"Create branch based on…\"",
+      "replacement": "\"选择新分支的起点…\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-072",
+      "file": "renderer.js",
+      "source": "\"default branch\"",
+      "replacement": "\"默认分支\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-073",
+      "file": "renderer.js",
+      "source": "\"This branch may have an open pull request associated with it.\"",
+      "replacement": "\"此分支可能关联了一个尚未关闭的拉取请求。\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-074",
+      "file": "renderer.js",
+      "source": "\"Confirm committing conflicted files\"",
+      "replacement": "\"确认提交存在冲突的文件\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-075",
+      "file": "renderer.js",
+      "source": "\"If you choose to commit, you’ll be committing the following conflicted files into your repository:\"",
+      "replacement": "\"如果继续，以下存在冲突的文件将提交到仓库中。\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-076",
+      "file": "renderer.js",
+      "source": "\"Are you sure you want to commit these conflicted files?\"",
+      "replacement": "\"确定要提交这些存在冲突的文件吗？\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-079",
+      "file": "renderer.js",
+      "source": "\"If you commit these files, you will no longer be able to push this repository to GitHub.com.\"",
+      "replacement": "\"如果提交这些文件，将无法再将此仓库推送到 GitHub.com。\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-082",
+      "file": "renderer.js",
+      "source": "\"GitHub Desktop is unable to push commits to this branch because there are commits on the remote that are not present on your local branch. Fetch these new commits before pushing in order to reconcile them with your local commits.\"",
+      "replacement": "\"远程分支上有本地分支尚未包含的提交，因此 GitHub Desktop 无法推送。请先获取这些新提交并与本地提交整合，然后再推送。\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-084",
+      "file": "renderer.js",
+      "source": "\"Your in-progress work will be stashed on this branch for you to return to later\"",
+      "replacement": "\"将更改贮藏在当前分支，以便日后继续处理\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-085",
+      "file": "renderer.js",
+      "source": "\"Your in-progress work will follow you to the new branch\"",
+      "replacement": "\"将未提交的更改带到新分支\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-086",
+      "file": "renderer.js",
+      "source": "\"You have changes on this branch. What would you like to do with them?\"",
+      "replacement": "\"当前分支有未提交的更改。你想如何处理？\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-087",
+      "file": "renderer.js",
+      "source": "`Bring my changes to ${e.name}`",
+      "replacement": "`将我的更改带到 ${e.name}`",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-089",
+      "file": "renderer.js",
+      "source": "\"Are you sure you want to proceed? This will overwrite your existing stash with your current changes.\"",
+      "replacement": "\"继续操作将用当前更改覆盖现有贮藏。确定要继续吗？\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-090",
+      "file": "renderer.js",
+      "source": "\"Overwrite\"",
+      "replacement": "\"覆盖\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-092",
+      "file": "renderer.js",
+      "source": "\"Are you sure you want to discard these stashed changes?\"",
+      "replacement": "\"确定要放弃这些已贮藏的更改吗？\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-094",
+      "file": "renderer.js",
+      "source": "\"Checking out a commit will create a detached HEAD, and you will no longer be on any branch. Are you sure you want to checkout this commit?\"",
+      "replacement": "\"检出提交会让 HEAD 进入分离状态，你将不再位于任何分支上。确定要检出此提交吗？\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-095",
+      "file": "renderer.js",
+      "source": "\"Start tutorial\"",
+      "replacement": "\"开始教程\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-097",
+      "file": "renderer.js",
+      "source": "\"Would you like to open a browser to grant GitHub Desktop permission to update workflow files?\"",
+      "replacement": "\"是否打开浏览器，授权 GitHub Desktop 更新工作流文件？\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-100",
+      "file": "renderer.js",
+      "source": "\"Would you like to open a browser to grant GitHub Desktop permission to access the repository?\"",
+      "replacement": "\"是否打开浏览器，授权 GitHub Desktop 访问仓库？\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-101",
+      "file": "renderer.js",
+      "source": "\"Do you want to fork this repository?\"",
+      "replacement": "\"要派生此仓库吗？\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-102",
+      "file": "renderer.js",
+      "source": "\"Creating your fork \"",
+      "replacement": "\"正在创建派生仓库\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-103",
+      "file": "renderer.js",
+      "source": "\"Error details\"",
+      "replacement": "\"错误详情\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-109",
+      "file": "renderer.js",
+      "source": "\"To contribute to the parent project\"",
+      "replacement": "\"向原项目贡献代码\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-110",
+      "file": "renderer.js",
+      "source": "\"How are you planning to use this fork?\"",
+      "replacement": "\"你打算如何使用此派生仓库？\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-111",
+      "file": "renderer.js",
+      "source": "\"This repository is a fork. How do you plan to use it?\"",
+      "replacement": "\"这是一个派生仓库。你打算如何使用它？\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-112",
+      "file": "renderer.js",
+      "source": "\"Are you sure you want to discard the selected changes to:\"",
+      "replacement": "\"确定要放弃对以下文件所做的选中更改吗？\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-113",
+      "file": "renderer.js",
+      "source": "\" The following files would be overwritten:\"",
+      "replacement": "\"以下文件将被覆盖。\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-114",
+      "file": "renderer.js",
+      "source": "\"You can stash your changes now and recover them afterwards.\"",
+      "replacement": "\"你可以先贮藏更改，稍后再恢复。\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-116",
+      "file": "renderer.js",
+      "source": "\"This will create a stash with your current changes. You can recover them by restoring the stash afterwards.\"",
+      "replacement": "\"此操作会贮藏当前更改。稍后可通过恢复贮藏来找回这些更改。\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-117",
+      "file": "renderer.js",
+      "source": "\"Alias\"",
+      "replacement": "\"别名\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-118",
+      "file": "renderer.js",
+      "source": "\"This will not affect the original repository name on GitHub.\"",
+      "replacement": "\"此操作不会影响 GitHub 上的原始仓库名称。\"",
+      "expected_matches": 1,
+      "group": "分支和更改确认"
+    },
+    {
+      "id": "dialogs-119",
+      "file": "renderer.js",
+      "source": "\"Your browser will redirect you back to GitHub Desktop once you've signed in. If your browser asks for your permission to launch GitHub Desktop, please allow it.\"",
+      "replacement": "\"登录后，浏览器会将你带回 GitHub Desktop。如果浏览器询问是否允许启动 GitHub Desktop，请选择允许。\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-122",
+      "file": "renderer.js",
+      "source": "\"To help you get Git installed and configured for your operating system, we have some external resources available.\"",
+      "replacement": "\"你可以参考以下外部资源，在当前操作系统上安装并配置 Git。\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-124",
+      "file": "renderer.js",
+      "source": "\"Install Git\"",
+      "replacement": "\"安装 Git\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-126",
+      "file": "renderer.js",
+      "source": "\"Quit and Install Update\"",
+      "replacement": "\"退出并安装更新\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-127",
+      "file": "renderer.js",
+      "source": "\"Check for Updates\"",
+      "replacement": "\"检查更新\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-128",
+      "file": "renderer.js",
+      "source": "\"Checking for updates…\"",
+      "replacement": "\"正在检查更新…\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-129",
+      "file": "renderer.js",
+      "source": "\"Downloading update…\"",
+      "replacement": "\"正在下载更新…\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-130",
+      "file": "renderer.js",
+      "source": "\"An update has been downloaded and is ready to be installed.\"",
+      "replacement": "\"更新已下载，可以安装。\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-131",
+      "file": "renderer.js",
+      "source": "\"Supported operating systems\"",
+      "replacement": "\"支持的操作系统\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-132",
+      "file": "renderer.js",
+      "source": "\"Couldn't determine the last time an update check was performed. You may be running an old version. Please try manually checking for updates and contact GitHub Support if the problem persists\"",
+      "replacement": "\"无法确定上次检查更新的时间。当前版本可能较旧。请尝试手动检查更新，如果问题仍然存在，请联系 GitHub 支持团队。\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-133",
+      "file": "renderer.js",
+      "source": "\"Looking for the latest features?\"",
+      "replacement": "\"想体验最新功能？\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-134",
+      "file": "renderer.js",
+      "source": "\"Beta Channel\"",
+      "replacement": "\"测试版通道\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-135",
+      "file": "renderer.js",
+      "source": "\"release notes\"",
+      "replacement": "\"发行说明\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-136",
+      "file": "renderer.js",
+      "source": "\"Terms and Conditions\"",
+      "replacement": "\"条款与条件\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-137",
+      "file": "renderer.js",
+      "source": "\"License and Open Source Notices\"",
+      "replacement": "\"许可与开源声明\"",
+      "expected_matches": 2,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-138",
+      "file": "renderer.js",
+      "source": "\"Responsible use of Copilot in GitHub Desktop\"",
+      "replacement": "\"在 GitHub Desktop 中负责任地使用 Copilot\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-140",
+      "file": "renderer.js",
+      "source": "\"Username\"",
+      "replacement": "\"用户名\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-142",
+      "file": "renderer.js",
+      "source": "\"Initialize Git LFS\"",
+      "replacement": "\"初始化 Git LFS\"",
+      "expected_matches": 2,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-147",
+      "file": "renderer.js",
+      "source": "\"Would you like to update the remote to use the expected URL?\"",
+      "replacement": "\"要将远程仓库地址更新为预期的网址吗？\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-148",
+      "file": "renderer.js",
+      "source": "\"Update\"",
+      "replacement": "\"更新\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-150",
+      "file": "renderer.js",
+      "source": "\"View all release notes\"",
+      "replacement": "\"查看所有发行说明\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-152",
+      "file": "renderer.js",
+      "source": "\"Do not close GitHub Desktop while the update is in progress. Closing now may break your installation.\"",
+      "replacement": "\"更新期间请勿关闭 GitHub Desktop。现在关闭可能导致应用损坏。\"",
+      "expected_matches": 1,
+      "group": "身份验证和更新"
+    },
+    {
+      "id": "dialogs-154",
+      "file": "renderer.js",
+      "source": "\"No conflicts remaining\"",
+      "replacement": "\"已无冲突\"",
+      "expected_matches": 2,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-155",
+      "file": "renderer.js",
+      "source": "\"Manual conflict\"",
+      "replacement": "\"需手动解决的冲突\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-157",
+      "file": "renderer.js",
+      "source": "\"File resolution options\"",
+      "replacement": "\"文件冲突解决选项\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-158",
+      "file": "renderer.js",
+      "source": "\"All conflicts resolved\"",
+      "replacement": "\"已解决所有冲突\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-159",
+      "file": "renderer.js",
+      "source": "\"1 conflicted file\"",
+      "replacement": "\"1 个文件存在冲突\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-160",
+      "file": "renderer.js",
+      "source": "\"All resolutions have been undone.\"",
+      "replacement": "\"已撤销所有冲突解决操作。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-161",
+      "file": "renderer.js",
+      "source": "\"All conflicted files have been resolved. \"",
+      "replacement": "\"已解决所有文件冲突。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-162",
+      "file": "renderer.js",
+      "source": "\"Cannot resolve while operation is being aborted\"",
+      "replacement": "\"正在中止操作，无法解决冲突\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-163",
+      "file": "renderer.js",
+      "source": "\"Use Copilot to suggest resolutions for conflicted files\"",
+      "replacement": "\"使用 Copilot 为存在冲突的文件提供解决建议\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-164",
+      "file": "renderer.js",
+      "source": "\" Resolve with Copilot\"",
+      "replacement": "\"使用 Copilot 解决冲突\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-165",
+      "file": "renderer.js",
+      "source": "\"Resolve all changes before continuing\"",
+      "replacement": "\"请先解决所有冲突再继续\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-166",
+      "file": "renderer.js",
+      "source": "\"This will take you back to the original branch state and the conflicts you have already resolved will be discarded.\"",
+      "replacement": "\"此操作将恢复分支的初始状态，并放弃你已完成的冲突解决工作。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-167",
+      "file": "renderer.js",
+      "source": "\"Gathering context…\"",
+      "replacement": "\"正在收集上下文…\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-168",
+      "file": "renderer.js",
+      "source": "\"Analyzing conflicts…\"",
+      "replacement": "\"正在分析冲突…\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-169",
+      "file": "renderer.js",
+      "source": "\"Cross-referencing related files\"",
+      "replacement": "\"正在对照相关文件\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-170",
+      "file": "renderer.js",
+      "source": "\"Considering both sides of each conflict\"",
+      "replacement": "\"正在比较每处冲突的双方内容\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-171",
+      "file": "renderer.js",
+      "source": "\"Reviewing the changes from each side\"",
+      "replacement": "\"正在检查双方的更改\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-172",
+      "file": "renderer.js",
+      "source": "\"Reading recent commit history\"",
+      "replacement": "\"正在读取近期提交历史\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-173",
+      "file": "renderer.js",
+      "source": "\"Looking for related context\"",
+      "replacement": "\"正在查找相关上下文\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-174",
+      "file": "renderer.js",
+      "source": "\"Resolution summary\"",
+      "replacement": "\"解决方案摘要\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-175",
+      "file": "renderer.js",
+      "source": "\"Copilot conflict resolution summary\"",
+      "replacement": "\"Copilot 冲突解决方案摘要\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-176",
+      "file": "renderer.js",
+      "source": "\"Current\"",
+      "replacement": "\"当前版本\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-177",
+      "file": "renderer.js",
+      "source": "\"Incoming\"",
+      "replacement": "\"传入版本\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-178",
+      "file": "renderer.js",
+      "source": "\"Delete file\"",
+      "replacement": "\"删除文件\"",
+      "expected_matches": 4,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-179",
+      "file": "renderer.js",
+      "source": "\"Keep file\"",
+      "replacement": "\"保留文件\"",
+      "expected_matches": 4,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-180",
+      "file": "renderer.js",
+      "source": "\"Use current file\"",
+      "replacement": "\"使用当前文件\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-181",
+      "file": "renderer.js",
+      "source": "\"Use incoming file\"",
+      "replacement": "\"使用传入文件\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-182",
+      "file": "renderer.js",
+      "source": "\"No Copilot resolution available\"",
+      "replacement": "\"Copilot 未提供解决方案\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-183",
+      "file": "renderer.js",
+      "source": "\"Using Copilot's merged resolution\"",
+      "replacement": "\"正在使用 Copilot 的合并方案\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-184",
+      "file": "renderer.js",
+      "source": "\"Collapse description\"",
+      "replacement": "\"折叠说明\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-185",
+      "file": "renderer.js",
+      "source": "\"Expand description\"",
+      "replacement": "\"展开说明\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-186",
+      "file": "renderer.js",
+      "source": "\"Change resolution choice\"",
+      "replacement": "\"更换解决方案\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-187",
+      "file": "renderer.js",
+      "source": "\"No Copilot resolution available for this file.\"",
+      "replacement": "\"Copilot 未提供此文件的解决方案。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-188",
+      "file": "renderer.js",
+      "source": "\"Unable to load the diff for this file.\"",
+      "replacement": "\"无法加载此文件的差异。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-189",
+      "file": "renderer.js",
+      "source": "\"Use Copilot's suggestion\"",
+      "replacement": "\"采用 Copilot 的建议\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-190",
+      "file": "renderer.js",
+      "source": "\"Keeping modified file\"",
+      "replacement": "\"保留已修改的文件\"",
+      "expected_matches": 2,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-191",
+      "file": "renderer.js",
+      "source": "\"File options\"",
+      "replacement": "\"文件选项\"",
+      "expected_matches": 2,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-192",
+      "file": "renderer.js",
+      "source": "\"Choose a resolution\"",
+      "replacement": "\"选择解决方案\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-193",
+      "file": "renderer.js",
+      "source": "\"Choose a resolution for this file\"",
+      "replacement": "\"为此文件选择解决方案\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-194",
+      "file": "renderer.js",
+      "source": "\"Configure Copilot in app settings\"",
+      "replacement": "\"在应用设置中配置 Copilot\"",
+      "expected_matches": 2,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-195",
+      "file": "renderer.js",
+      "source": "\"Switch to manual\"",
+      "replacement": "\"切换为手动处理\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-196",
+      "file": "renderer.js",
+      "source": "\"Some files were skipped by Copilot. Those need to be resolved manually.\"",
+      "replacement": "\"Copilot 跳过了部分文件。请手动解决其中的冲突。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-197",
+      "file": "renderer.js",
+      "source": "\"Checking for ability to merge automatically...\"",
+      "replacement": "\"正在检查能否自动合并…\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-199",
+      "file": "renderer.js",
+      "source": "\"You are not able to cherry-pick from and to the same branch\"",
+      "replacement": "\"无法将提交拣选到同一分支\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-201",
+      "file": "renderer.js",
+      "source": "\"You are not able to rebase this branch onto itself.\"",
+      "replacement": "\"无法将分支变基到自身。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-202",
+      "file": "renderer.js",
+      "source": "\"The current branch is already up to date with the selected branch.\"",
+      "replacement": "\"当前分支已包含所选分支的最新更改。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-203",
+      "file": "renderer.js",
+      "source": "\"Checking for ability to rebase automatically…\"",
+      "replacement": "\"正在检查能否自动变基…\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-204",
+      "file": "renderer.js",
+      "source": "\"You have changes in progress. Undoing the commit might result in some of these changes being lost. Do you want to continue anyway?\"",
+      "replacement": "\"你有未提交的更改。撤销提交可能导致部分更改丢失。仍要继续吗？\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-205",
+      "file": "renderer.js",
+      "source": "\"Do you want to continue anyway?\"",
+      "replacement": "\"仍要继续吗？\"",
+      "expected_matches": 2,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-206",
+      "file": "renderer.js",
+      "source": "\"You have changes in progress. Undoing the merge commit might result in some of these changes being lost.\"",
+      "replacement": "\"你有未提交的更改。撤销合并提交可能导致部分更改丢失。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-208",
+      "file": "renderer.js",
+      "source": "\"You have changes in progress. Resetting to a previous commit might result in some of these changes being lost. Do you want to continue anyway?\"",
+      "replacement": "\"你有未提交的更改。重置到之前的提交可能导致部分更改丢失。仍要继续吗？\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-209",
+      "file": "renderer.js",
+      "source": "\"Are you sure you want to force push?\"",
+      "replacement": "\"确定要强制推送吗？\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-210",
+      "file": "renderer.js",
+      "source": "\"I'm sure\"",
+      "replacement": "\"确定\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-213",
+      "file": "renderer.js",
+      "source": "\"Check run steps incoming!\"",
+      "replacement": "\"正在加载检查步骤…\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-214",
+      "file": "renderer.js",
+      "source": "\"Please wait\"",
+      "replacement": "\"请稍候\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-215",
+      "file": "renderer.js",
+      "source": "\"Determining which checks can be re-run.\"",
+      "replacement": "\"正在确定哪些检查可以重新运行。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-217",
+      "file": "renderer.js",
+      "source": "\"Restricted access to move the file(s).\"",
+      "replacement": "\"移动文件的权限受限。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-219",
+      "file": "renderer.js",
+      "source": "\"Sorry, I can't find that remote branch.\"",
+      "replacement": "\"找不到该远程分支。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-220",
+      "file": "renderer.js",
+      "source": "\"You can only open pull requests against remote branches.\"",
+      "replacement": "\"只能向远程分支发起拉取请求。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-221",
+      "file": "renderer.js",
+      "source": "\"Lines changed:\"",
+      "replacement": "\"更改的行数：\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-222",
+      "file": "renderer.js",
+      "source": "\"Showing changes from all commits\"",
+      "replacement": "\"正在显示所有提交的更改\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-223",
+      "file": "renderer.js",
+      "source": "\"Pull request file list\"",
+      "replacement": "\"拉取请求文件列表\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-224",
+      "file": "renderer.js",
+      "source": "\"Checking mergeability…\"",
+      "replacement": "\"正在检查能否合并…\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-225",
+      "file": "renderer.js",
+      "source": "\"Error checking merge status.\"",
+      "replacement": "\"检查合并状态时出错。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-226",
+      "file": "renderer.js",
+      "source": "\"There are no changes.\"",
+      "replacement": "\"没有更改。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-227",
+      "file": "renderer.js",
+      "source": "\"Could not find a default branch to compare against.\"",
+      "replacement": "\"找不到可供比较的默认分支。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-229",
+      "file": "renderer.js",
+      "source": "\"These users weren't found and won't be added as co-authors of this commit. Are you sure you want to commit?\"",
+      "replacement": "\"找不到这些用户，因此无法将他们添加为此提交的共同作者。确定要提交吗？\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-231",
+      "file": "renderer.js",
+      "source": "\"Commit message override\"",
+      "replacement": "\"覆盖提交信息\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-232",
+      "file": "renderer.js",
+      "source": "\"The commit message you have entered will be overridden by the generated commit message.\"",
+      "replacement": "\"生成的提交信息将覆盖你已输入的内容。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-233",
+      "file": "renderer.js",
+      "source": "\"Override\"",
+      "replacement": "\"覆盖\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-234",
+      "file": "renderer.js",
+      "source": "\"Learn more about Copilot in GitHub Desktop.\"",
+      "replacement": "\"了解 GitHub Desktop 中的 Copilot。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-235",
+      "file": "renderer.js",
+      "source": "\"I understand\"",
+      "replacement": "\"我已了解\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-238",
+      "file": "renderer.js",
+      "source": "\"Committing changes\"",
+      "replacement": "\"正在提交更改\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-241",
+      "file": "renderer.js",
+      "source": "\"worktree name\"",
+      "replacement": "\"工作树名称\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-242",
+      "file": "renderer.js",
+      "source": "\"worktree path\"",
+      "replacement": "\"工作树路径\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-249",
+      "file": "renderer.js",
+      "source": "\"Forcefully delete\"",
+      "replacement": "\"强制删除\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-250",
+      "file": "renderer.js",
+      "source": "\"Review and edit the generated message carefully before use.\"",
+      "replacement": "\"使用前请仔细检查并编辑生成的信息。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-251",
+      "file": "renderer.js",
+      "source": "\"Copilot will plan your selected changes, and GitHub Desktop will create one or more local commits with their generated messages. Copilot will not edit your files. You can cancel before local acceptance to undo commits created by this run. If Push after committing is enabled, all local commits are kept once pushing starts, even if the push fails.\"",
+      "replacement": "\"Copilot 会规划所选更改，GitHub Desktop 将按计划创建一次或多次本地提交，并使用生成的提交信息。Copilot 不会修改你的文件。你可以在确认本地提交前取消操作，撤销本次任务创建的提交。如果启用了“提交后推送”，一旦开始推送，所有本地提交都会保留，即使推送失败也是如此。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-252",
+      "file": "renderer.js",
+      "source": "\"Review the suggested resolutions carefully before applying them to your files.\"",
+      "replacement": "\"将建议的解决方案应用到文件之前，请仔细检查。\"",
+      "expected_matches": 1,
+      "group": "冲突与合并"
+    },
+    {
+      "id": "dialogs-256",
+      "file": "renderer.js",
+      "source": "\"Cloning \"",
+      "replacement": "\"正在克隆 \"",
+      "expected_matches": 1,
+      "group": "仓库操作"
+    },
+    {
+      "id": "dialogs-258",
+      "file": "renderer.js",
+      "source": "`Pushing to ${n.name}`",
+      "replacement": "`正在推送到 ${n.name}`",
+      "expected_matches": 1,
+      "group": "仓库操作"
+    },
+    {
+      "id": "dialogs-259",
+      "file": "renderer.js",
+      "source": "`Pulling ${n.name}`",
+      "replacement": "`正在从 ${n.name} 拉取`",
+      "expected_matches": 1,
+      "group": "仓库操作"
+    },
+    {
+      "id": "dialogs-260",
+      "file": "renderer.js",
+      "source": "`Fetching ${t.name}`",
+      "replacement": "`正在从 ${t.name} 获取更新`",
+      "expected_matches": 1,
+      "group": "仓库操作"
+    },
+    {
+      "id": "dialogs-261",
+      "file": "renderer.js",
+      "source": "`Checking out ${s.target}`",
+      "replacement": "`正在检出 ${s.target}`",
+      "expected_matches": 1,
+      "group": "仓库操作"
+    },
+    {
+      "id": "dialogs-262",
+      "file": "renderer.js",
+      "source": "`Leave my changes on ${this.state.currentBranchName}`",
+      "replacement": "`将我的更改留在 ${this.state.currentBranchName}`",
+      "expected_matches": 1,
+      "group": "仓库操作"
+    },
+    {
+      "id": "dialogs-263",
+      "file": "renderer.js",
+      "source": "okButtonText:\"Checkout\"",
+      "replacement": "okButtonText:\"检出\"",
+      "expected_matches": 1,
+      "group": "仓库操作"
+    },
+    {
+      "id": "dialogs-264",
+      "file": "renderer.js",
+      "source": "\"Remove\":\"Delete\"",
+      "replacement": "\"移除\":\"删除\"",
+      "expected_matches": 1,
+      "group": "仓库操作"
+    }
+  ],
+  "platform": "macos",
+  "architecture": "arm64",
+  "derived_from": "github-desktop-4.0.0.json"
+}

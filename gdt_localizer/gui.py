@@ -30,8 +30,8 @@ from .release_catalog import release_targets
 _RULE_FILES = core.APP_FILES
 _RULE_FIELDS = {"id", "file", "source", "replacement", "expected_matches", "group"}
 MAX_DIFF_CHARS = 40_000
-TRIAL_VERSION = "4.0.0"
-TRIAL_SHA256 = "651e771414a3b6f2da4ecdc30fe2c275b4527e95914d4a2fb4dce6791850c38d"
+TRIAL_VERSION = "4.0.1"
+TRIAL_SHA256 = "a682ccf32912ab893e6b5c27e2d9916bdb2e24c1ed26c08c3af3fae0bf10997d"
 
 
 class DictionaryDocument:
