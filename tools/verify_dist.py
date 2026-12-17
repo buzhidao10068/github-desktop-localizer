@@ -313,7 +313,7 @@ for target in targets:
         subprocess.run([str(python), "-I", "-c", import_code], cwd=temp_root, check=True)
         app = temp_root / "resources" / "app"
         app.mkdir(parents=True)
-        (app / "package.json").write_text('{"name":"desktop","version":"4.0.0"}', encoding="utf-8")
+        (app / "package.json").write_text('{"name":"desktop","version":"4.0.1"}', encoding="utf-8")
         for filename in ("main.js", "renderer.js"):
             (app / filename).write_text("const synthetic = true;", encoding="utf-8")
         result = subprocess.run(
